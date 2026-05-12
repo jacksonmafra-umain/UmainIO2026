@@ -30,6 +30,7 @@ import com.umain.io2026.data.UserRepository
 import com.umain.io2026.data.model.ForYouCard
 import com.umain.io2026.platform.UmainNotifications
 import com.umain.io2026.platform.UmainNotifications.OrderStage
+import com.umain.io2026.platform.rememberNotificationPermissionRequest
 import com.umain.io2026.ui.common.PrimaryButton
 import com.umain.io2026.ui.common.SecondaryButton
 import com.umain.io2026.ui.theme.UmainColors
@@ -56,11 +57,12 @@ fun HomeScreen(modifier: Modifier = Modifier) {
     // hits Delivered, the next tap clears the entry.
     var stage by rememberSaveable { mutableStateOf<OrderStage?>(null) }
 
-    HomeScreenContent(
-        displayName = user?.displayName,
-        cards = FakeForYouRepository.cards,
-        currentStage = stage,
-        onAdvanceOrderStage = {
+    // `postOrderTrackingLiveUpdate` silently no-ops without
+    // POST_NOTIFICATIONS on API 33+. Route the click through the runtime-
+    // permission gate so the system dialog is shown the first time and the
+    // tracker actually appears in the shade.
+    val onAdvanceOrderStage = rememberNotificationPermissionRequest(
+        onGranted = {
             val next = when (val s = stage) {
                 null -> OrderStage.Received
                 OrderStage.Delivered -> null
@@ -73,6 +75,13 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 UmainNotifications.clearLiveUpdate(context)
             }
         },
+    )
+
+    HomeScreenContent(
+        displayName = user?.displayName,
+        cards = FakeForYouRepository.cards,
+        currentStage = stage,
+        onAdvanceOrderStage = onAdvanceOrderStage,
         modifier = modifier,
     )
 }
