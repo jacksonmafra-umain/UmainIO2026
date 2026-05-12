@@ -1,0 +1,143 @@
+package com.umain.io2026.data
+
+import androidx.compose.ui.graphics.Color
+import com.umain.io2026.data.model.MenuCategory
+import com.umain.io2026.data.model.MenuItem
+import com.umain.io2026.ui.theme.UmainColors
+
+/**
+ * Static menu catalogue.
+ *
+ * The repository is intentionally stateless and exposed as an `object` because the
+ * data here is read-only seed data: the showcase needs to look "full" without
+ * shipping a database. Replacing this with a [androidx.room.RoomDatabase] or a
+ * networked source is a drop-in change for the screen view models.
+ */
+object FakeMenuRepository {
+
+    /** Categories shown as the horizontal chip row above the menu grid. */
+    val categories: List<MenuCategory> = listOf(
+        MenuCategory(id = "burgers", label = "Burgers"),
+        MenuCategory(id = "chicken", label = "Chicken & Fish"),
+        MenuCategory(id = "fries", label = "Fries & Sides"),
+        MenuCategory(id = "drinks", label = "Drinks"),
+        MenuCategory(id = "sweets", label = "Desserts"),
+        MenuCategory(id = "breakfast", label = "Breakfast"),
+    )
+
+    /** All available items across the menu. */
+    val items: List<MenuItem> = listOf(
+        MenuItem(
+            id = "big-mac",
+            name = "Big Mac",
+            categoryId = "burgers",
+            priceCents = 599,
+            kcal = 540,
+            accent = UmainColors.Gold400,
+            tagline = "Two patties, special sauce.",
+        ),
+        MenuItem(
+            id = "quarter-pounder",
+            name = "Quarter Pounder",
+            categoryId = "burgers",
+            priceCents = 649,
+            kcal = 520,
+            accent = UmainColors.OrangeDark400,
+            tagline = "Fresh beef cooked when you order.",
+        ),
+        MenuItem(
+            id = "mcchicken",
+            name = "McChicken",
+            categoryId = "chicken",
+            priceCents = 399,
+            kcal = 410,
+            accent = Color(0xFFF8E1A6),
+            tagline = "Crispy seasoned chicken patty.",
+        ),
+        MenuItem(
+            id = "chicken-nuggets-10",
+            name = "Chicken McNuggets 10pc",
+            categoryId = "chicken",
+            priceCents = 549,
+            kcal = 440,
+            accent = UmainColors.Gold400,
+            tagline = "All white meat, served hot.",
+        ),
+        MenuItem(
+            id = "world-famous-fries",
+            name = "World Famous Fries",
+            categoryId = "fries",
+            priceCents = 299,
+            kcal = 320,
+            accent = UmainColors.Red500.copy(alpha = 0.15f),
+            tagline = "Crispy on the outside, fluffy inside.",
+        ),
+        MenuItem(
+            id = "side-salad",
+            name = "Garden Side Salad",
+            categoryId = "fries",
+            priceCents = 249,
+            kcal = 110,
+            accent = UmainColors.Green400.copy(alpha = 0.3f),
+            tagline = "Mixed greens, balsamic dressing.",
+        ),
+        MenuItem(
+            id = "coke",
+            name = "Coca-Cola Classic",
+            categoryId = "drinks",
+            priceCents = 199,
+            kcal = 230,
+            accent = UmainColors.Red500.copy(alpha = 0.15f),
+            tagline = "Ice-cold fountain pour.",
+        ),
+        MenuItem(
+            id = "iced-latte",
+            name = "Iced Caramel Latte",
+            categoryId = "drinks",
+            priceCents = 379,
+            kcal = 240,
+            accent = UmainColors.BrownWarm700.copy(alpha = 0.18f),
+            tagline = "Espresso, milk, caramel.",
+        ),
+        MenuItem(
+            id = "apple-pie",
+            name = "Baked Apple Pie",
+            categoryId = "sweets",
+            priceCents = 159,
+            kcal = 230,
+            accent = UmainColors.Tan200,
+            tagline = "Warm, cinnamon-spiced apples.",
+        ),
+        MenuItem(
+            id = "mc-flurry",
+            name = "Oreo McFlurry",
+            categoryId = "sweets",
+            priceCents = 399,
+            kcal = 510,
+            accent = Color(0xFFE9E9E9),
+            tagline = "Vanilla soft-serve, Oreo cookie bits.",
+        ),
+        MenuItem(
+            id = "egg-mcmuffin",
+            name = "Egg McMuffin",
+            categoryId = "breakfast",
+            priceCents = 349,
+            kcal = 310,
+            accent = UmainColors.Gold400,
+            tagline = "Freshly cracked egg, Canadian bacon.",
+        ),
+        MenuItem(
+            id = "hash-browns",
+            name = "Hash Browns",
+            categoryId = "breakfast",
+            priceCents = 199,
+            kcal = 150,
+            accent = UmainColors.OrangeDark400.copy(alpha = 0.45f),
+            tagline = "Golden, crispy, made each morning.",
+        ),
+    )
+
+    /** Returns items belonging to the given category, or the full list when null. */
+    fun forCategory(categoryId: String?): List<MenuItem> =
+        if (categoryId == null) items else items.filter { it.categoryId == categoryId }
+}
