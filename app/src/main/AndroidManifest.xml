@@ -56,6 +56,22 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/rewards_widget_info" />
         </receiver>
+
+        <!--
+            Quick Settings tile that opens the Mobile Code tab. Users add it
+            from the system "Edit tiles" screen; tapping it launches
+            MainActivity with a Mobile Code deep-link extra.
+        -->
+        <service
+            android:name=".platform.MobileCodeTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_qr"
+            android:label="@string/mobile_code_shortcut_short"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>
