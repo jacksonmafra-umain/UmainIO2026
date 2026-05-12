@@ -1,0 +1,122 @@
+package com.umain.io2026.ui.common
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.umain.io2026.R
+import com.umain.io2026.ui.theme.UmainColors
+import com.umain.io2026.ui.theme.UmainDimens
+
+/**
+ * Title bar used at the top of every main screen.
+ *
+ * Mirrors the structure of the Figma `🟥 Title Bar` + floating `🔶 Title Bar
+ * Actions` group:
+ *  - Solid gold background that reaches edge-to-edge.
+ *  - Centered bold title.
+ *  - Floating round profile button on the leading side that triggers
+ *    [onProfileClick] — the host wires it up to open the drawer.
+ *  - Optional trailing slot (e.g. cart icon, search) provided via [trailing].
+ *
+ * The "title-bar-actions" slot floats above the bar via absolute positioning in
+ * the reference design. In Compose we achieve the same look with a vertical
+ * stack inside a [Box].
+ */
+@Composable
+fun UmainTitleBar(
+    title: String,
+    onProfileClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    background: Color = UmainColors.Gold400,
+    trailing: @Composable () -> Unit = {},
+) {
+    val statusBarPadding: PaddingValues =
+        WindowInsets.statusBars.asPaddingValues()
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(background)
+            .padding(top = statusBarPadding.calculateTopPadding()),
+    ) {
+        // Title block, centered within the bar.
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            color = UmainColors.TextConstantDark,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    top = UmainDimens.TitleBarPaddingTop,
+                    bottom = UmainDimens.TitleBarPaddingBottom,
+                    start = 75.dp,
+                    end = 75.dp,
+                ),
+        )
+
+        // Floating left action — the profile bubble.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    top = UmainDimens.TitleBarActionsPaddingTop,
+                    start = UmainDimens.DeviceSideGutter,
+                    end = UmainDimens.DeviceSideGutter,
+                ),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top,
+        ) {
+            ProfileActionButton(onClick = onProfileClick)
+            trailing()
+        }
+    }
+}
+
+/**
+ * Round white bubble holding the user glyph — the entry-point into the
+ * profile drawer.
+ */
+@Composable
+private fun ProfileActionButton(onClick: () -> Unit) {
+    Surface(
+        shape = CircleShape,
+        color = UmainColors.SurfaceTopLayer,
+        shadowElevation = 4.dp,
+        modifier = Modifier
+            .size(UmainDimens.TitleBarActionSize)
+            .shadow(elevation = 4.dp, shape = CircleShape)
+            .clickable(onClick = onClick),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                painter = painterResource(R.drawable.ic_user),
+                contentDescription = "Open profile",
+                tint = UmainColors.TextHighEmphasis,
+                modifier = Modifier.size(UmainDimens.TitleBarActionIconSize),
+            )
+        }
+    }
+}
