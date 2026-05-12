@@ -1,0 +1,185 @@
+package com.umain.io2026.ui.rewards
+
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.umain.io2026.data.FakeRewardsRepository
+import com.umain.io2026.data.UserRepository
+import com.umain.io2026.data.model.Reward
+import com.umain.io2026.data.model.RewardTier
+import com.umain.io2026.ui.common.PrimaryButton
+import com.umain.io2026.ui.common.SecondaryButton
+import com.umain.io2026.ui.theme.UmainColors
+import com.umain.io2026.ui.theme.UmainDimens
+
+/**
+ * Rewards tab.
+ *
+ * Shows the user's current loyalty balance, an animated progress bar towards
+ * the next tier, and a list of rewards split into "redeemable now" and
+ * "unlock by earning more points". Progress fills with a spring animation —
+ * the Compose-native equivalent of `androidx.dynamicanimation`'s `SpringForce`.
+ */
+@Composable
+fun RewardsScreen(modifier: Modifier = Modifier) {
+    val user by UserRepository.currentUser.collectAsStateWithLifecycle()
+    val points = user?.loyaltyPoints ?: 0
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(UmainColors.SurfaceBottomLayer),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
+                .background(UmainColors.SurfaceMainLayer),
+        ) {
+            Spacer(modifier = Modifier.height(UmainDimens.L))
+            RewardsHeader(points = points, modifier = Modifier.padding(horizontal = UmainDimens.M))
+            Spacer(modifier = Modifier.height(UmainDimens.L))
+            RewardsList(points = points, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun RewardsHeader(points: Int, modifier: Modifier = Modifier) {
+    val nextTier = RewardTier.values().firstOrNull { it.threshold > points }
+    val progressTarget = if (nextTier == null) {
+        1f
+    } else {
+        val previous = RewardTier.values().lastOrNull { it.threshold <= points }?.threshold ?: 0
+        ((points - previous).toFloat() / (nextTier.threshold - previous)).coerceIn(0f, 1f)
+    }
+    val progress by animateFloatAsState(
+        targetValue = progressTarget,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow,
+        ),
+        label = "rewards-progress",
+    )
+
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(UmainDimens.S)) {
+        Text(
+            text = "$points pts",
+            style = MaterialTheme.typography.headlineLarge,
+            color = UmainColors.TextHighEmphasis,
+        )
+        Text(
+            text = nextTier?.let { "${it.threshold - points} pts to ${it.name} tier" }
+                ?: "You're at the top tier — keep enjoying it!",
+            style = MaterialTheme.typography.bodyLarge,
+            color = UmainColors.TextMediumEmphasis,
+        )
+
+        // Progress bar
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(12.dp)
+                .clip(RoundedCornerShape(UmainDimens.RadiusXxl))
+                .background(UmainColors.SurfaceInteractiveLayer),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(progress)
+                    .height(12.dp)
+                    .clip(RoundedCornerShape(UmainDimens.RadiusXxl))
+                    .background(UmainColors.Gold400),
+            )
+        }
+    }
+}
+
+@Composable
+private fun RewardsList(points: Int, modifier: Modifier = Modifier) {
+    val (redeemable, locked) = FakeRewardsRepository.rewards.partition { it.pointsCost <= points }
+
+    LazyColumn(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+            horizontal = UmainDimens.M,
+            vertical = UmainDimens.M,
+        ),
+        verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
+    ) {
+        if (redeemable.isNotEmpty()) {
+            item("redeemable-header") {
+                Text(
+                    text = "Ready to redeem",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = UmainColors.TextHighEmphasis,
+                )
+            }
+            items(redeemable, key = { it.id }) { reward -> RewardRow(reward = reward, unlocked = true) }
+        }
+        if (locked.isNotEmpty()) {
+            item("locked-header") {
+                Text(
+                    text = "Earn more to unlock",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = UmainColors.TextHighEmphasis,
+                )
+            }
+            items(locked, key = { it.id }) { reward -> RewardRow(reward = reward, unlocked = false) }
+        }
+    }
+}
+
+@Composable
+private fun RewardRow(reward: Reward, unlocked: Boolean) {
+    val tint = when (reward.tier) {
+        RewardTier.Bronze -> UmainColors.OrangeDark400
+        RewardTier.Silver -> UmainColors.Neutral05
+        RewardTier.Gold -> UmainColors.Gold400
+        RewardTier.Platinum -> UmainColors.BrownWarm700
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(UmainColors.SurfaceInteractiveLayer)
+            .padding(UmainDimens.M),
+        verticalArrangement = Arrangement.spacedBy(UmainDimens.S),
+    ) {
+        Text(
+            text = reward.title,
+            style = MaterialTheme.typography.titleMedium,
+            color = UmainColors.TextHighEmphasis,
+        )
+        Text(
+            text = "${reward.pointsCost} pts · ${reward.tier.name}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = tint,
+        )
+        if (unlocked) {
+            PrimaryButton(label = "Redeem", onClick = {})
+        } else {
+            SecondaryButton(label = "Locked", onClick = {}, enabled = false)
+        }
+    }
+}
