@@ -86,6 +86,47 @@ needed.
 wraps `WindowInfoTracker.windowLayoutInfo` and exposes the most useful
 bit — the orientation of the active fold — as a `Flat` / `Book` /
 `Tabletop` sum type. Reachable from any composable via
-`rememberFoldingPosture()`. A future menu detail / tabletop layout can
-branch on this without touching the verbose `WindowLayoutInfo` /
-`DisplayFeature` API.
+`rememberFoldingPosture()`.
+
+The menu catalog reads this state and switches layouts:
+
+- **Flat / Tabletop / regular phone**: horizontal category chips +
+  two-column grid below.
+- **Book** (foldable open, vertical hinge): a left-rail
+  `CategoryRail` and the grid on the right — the hinge sits visually
+  between the two panes.
+
+See [`ui/menu/MenuScreen.kt`](../app/src/main/java/com/umain/io2026/ui/menu/MenuScreen.kt).
+
+## Notifications — MetricStyle and Live Updates
+
+Two entry points wired to in-app buttons:
+
+- **Rewards screen → "Notify me when I level up"** calls
+  [`UmainNotifications.postRewardsProgress`](../app/src/main/java/com/umain/io2026/platform/UmainNotifications.kt).
+  On Android 17 the system renders a `Notification.ProgressStyle`
+  (a.k.a. the "MetricStyle" template) tracking the user's current
+  points against the next tier threshold. Pre-17 falls back to
+  `BigTextStyle` + `setProgress`.
+
+- **Home screen → "Track your last order"** drives an ongoing **Live
+  Update** through
+  [`UmainNotifications.postOrderTrackingLiveUpdate`](../app/src/main/java/com/umain/io2026/platform/UmainNotifications.kt).
+  Each tap advances one stage of `OrderStage` (Received → Cooking
+  → Bagging → OutForDelivery → Delivered). Same notification id is
+  reused per stage so the system collapses subsequent updates into
+  a single live entry; `setOngoing(true)`, `CATEGORY_PROGRESS` and
+  `setOnlyAlertOnce(true)` are the canonical Live Update flags.
+  The final tap calls `clearLiveUpdate(context)`.
+
+## ConstraintLayout — `ProfileHeader`
+
+The drawer header is the only place in the showcase where Compose's
+`ConstraintLayout` earns its weight: an avatar on the left needs to
+centre against a variable-line text column on the right. The
+implementation uses a **packed vertical chain** on the three text
+refs (`createVerticalChain(name, email, meta, ChainStyle.Packed)`),
+links the avatar's `top` / `bottom` to the chain ends, and switches
+the meta line's `visibility = Gone` for the guest case so the chain
+skips it without leaving a gap. Source:
+[`ui/profile/ProfileDrawer.kt`](../app/src/main/java/com/umain/io2026/ui/profile/ProfileDrawer.kt).

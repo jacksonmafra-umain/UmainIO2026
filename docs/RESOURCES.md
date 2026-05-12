@@ -52,7 +52,8 @@ library cited in the brief to the source file that uses it.
 | `androidx.core:core-remoteviews` | `1.1.0` | Glance widget renders into `RemoteViews` under the hood — this is the matching Jetpack runtime |
 | `androidx.glance:glance-appwidget` + `glance-material3` | `1.2.0-rc01` | `widget/RewardsWidget.kt` + `widget/RewardsWidgetReceiver.kt` — Glance home-screen widget with `actionStartActivity` + `actionRunCallback` interactions and tier-driven color shift |
 | `androidx.glance:glance-preview` + `glance-appwidget-preview` | `1.2.0-rc01` (debug-only) | three `androidx.glance.preview.Preview` blocks in `widget/RewardsWidget.kt` covering partial / gold-tier / guest states |
-| `androidx.window:window` + `window-core` | `1.5.0-rc01` | `platform/FoldingPosture.kt` — `WindowInfoTracker`-backed Flat / Book / Tabletop sum type for posture-aware UI |
+| `androidx.window:window` + `window-core` | `1.5.0-rc01` | `platform/FoldingPosture.kt` — `WindowInfoTracker`-backed Flat / Book / Tabletop sum type, consumed by `MenuCatalog` to switch into a left-rail / grid split on Book posture |
+| `androidx.constraintlayout:constraintlayout-compose` | `1.1.1` | `ui/profile/ProfileDrawer.kt::ProfileHeader` — packed vertical chain + barrier-style anchors so the avatar centres against a variable-line text column |
 | `androidx.security:security-state` | `1.1.0-beta01` | `platform/SecurityStateLogger.kt` — surfaces the device's Security Patch Level on launch |
 | `androidx.navigation:navigation-compose` | `2.9.8` | `navigation/AppNavGraph.kt` |
 | `androidx.lifecycle:lifecycle-viewmodel-compose` | `2.10.0` | `MainActivity.kt` |
@@ -106,7 +107,7 @@ annotated with `@TraceRecomposition` — that wires up `UserRepository` /
 | Default-role inspection helper | `platform/RoleSnapshot.kt` |
 | Security Patch Level logging | `platform/SecurityStateLogger.kt` |
 | Glance home-screen widget with `actionStartActivity` + `actionRunCallback` | `widget/RewardsWidget.kt`, `widget/RewardsWidgetReceiver.kt`, `res/xml/rewards_widget_info.xml`, manifest receiver |
-| Notification channel + time-sensitive push + ProgressStyle (Android 17 MetricStyle) | `platform/UmainNotifications.kt`, `POST_NOTIFICATIONS` in `AndroidManifest.xml` |
+| Notification channel + time-sensitive push + ProgressStyle (Android 17 MetricStyle) + Live Update (`postOrderTrackingLiveUpdate` with the OrderStage chain) | `platform/UmainNotifications.kt`, `POST_NOTIFICATIONS` in `AndroidManifest.xml`, wired from `RewardsScreen` (MetricStyle) and `HomeScreen` (Live Update) |
 | Quick Settings tile that deep-links to Mobile Code | `platform/MobileCodeTileService.kt`, manifest service entry |
 | Sharesheet helper (text + stable URL) | `platform/ShareCenter.kt`, share button wired into `ui/mobilecode/MobileCodeScreen.kt` |
 | Folding-posture sum type over `WindowInfoTracker` | `platform/FoldingPosture.kt` |
