@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -19,26 +20,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.foundation.text.KeyboardOptions
+import com.skydoves.compose.stability.runtime.TraceRecomposition
 import com.umain.io2026.auth.AuthViewModel
 import com.umain.io2026.ui.common.PrimaryButton
 import com.umain.io2026.ui.common.SecondaryButton
 import com.umain.io2026.ui.theme.UmainColors
 import com.umain.io2026.ui.theme.UmainDimens
+import com.umain.io2026.ui.theme.UmainIO2026Theme
 
 /**
- * Account creation screen.
+ * Account creation screen — stateful entry point.
  *
- * Collects an email + password pair and hands them to
- * [AuthViewModel.register], which persists the credential through Credential
- * Manager so the next cold start can sign the user in with one tap.
+ * Collects an email + password pair and hands them to [AuthViewModel.register],
+ * which persists the credential through Credential Manager so the next cold
+ * start can sign the user in with one tap.
  */
 @Composable
+@TraceRecomposition(tag = "RegisterScreen")
 fun RegisterScreen(
     viewModel: AuthViewModel,
     onBack: () -> Unit,
@@ -47,6 +50,26 @@ fun RegisterScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val activity = LocalActivity.current as FragmentActivity
 
+    RegisterScreenContent(
+        loading = state.loading,
+        message = state.message,
+        onRegister = { email, password ->
+            viewModel.register(activity, email.trim(), password)
+        },
+        onBack = onBack,
+        modifier = modifier,
+    )
+}
+
+/** Stateless body of the registration screen. */
+@Composable
+fun RegisterScreenContent(
+    loading: Boolean,
+    message: String?,
+    onRegister: (email: String, password: String) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
@@ -91,18 +114,18 @@ fun RegisterScreen(
             colors = neutralFieldColors(),
         )
 
-        state.message?.let { message ->
+        message?.let { msg ->
             Text(
-                text = message,
+                text = msg,
                 style = MaterialTheme.typography.bodyLarge,
                 color = UmainColors.Red500,
             )
         }
 
         PrimaryButton(
-            label = if (state.loading) "Saving…" else "Create account",
-            enabled = !state.loading,
-            onClick = { viewModel.register(activity, email.trim(), password) },
+            label = if (loading) "Saving…" else "Create account",
+            enabled = !loading,
+            onClick = { onRegister(email, password) },
         )
 
         SecondaryButton(label = "Back to sign in", onClick = onBack)
@@ -117,3 +140,23 @@ private fun neutralFieldColors() = TextFieldDefaults.colors(
     unfocusedIndicatorColor = UmainColors.BorderButtonSecondary,
 )
 
+@Preview(name = "Register — idle", showBackground = true, widthDp = 393, heightDp = 852)
+@Composable
+private fun RegisterScreenContentPreview() {
+    UmainIO2026Theme {
+        RegisterScreenContent(loading = false, message = null, onRegister = { _, _ -> }, onBack = {})
+    }
+}
+
+@Preview(name = "Register — error", showBackground = true, widthDp = 393, heightDp = 852)
+@Composable
+private fun RegisterScreenContentErrorPreview() {
+    UmainIO2026Theme {
+        RegisterScreenContent(
+            loading = false,
+            message = "Use a valid email and a password of 8+ characters",
+            onRegister = { _, _ -> },
+            onBack = {},
+        )
+    }
+}

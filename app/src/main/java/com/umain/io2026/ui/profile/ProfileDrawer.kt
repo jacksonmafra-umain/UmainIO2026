@@ -28,10 +28,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.skydoves.compose.stability.runtime.TraceRecomposition
 import com.umain.io2026.data.model.User
 import com.umain.io2026.ui.theme.UmainColors
 import com.umain.io2026.ui.theme.UmainDimens
+import com.umain.io2026.ui.theme.UmainIO2026Theme
 
 /**
  * Contents of the side drawer that slides in when the user taps the profile
@@ -50,6 +53,7 @@ import com.umain.io2026.ui.theme.UmainDimens
  *        entry) is selected.
  */
 @Composable
+@TraceRecomposition(tag = "ProfileDrawer")
 fun ProfileDrawerContent(
     user: User?,
     onSignOut: () -> Unit,
@@ -61,10 +65,11 @@ fun ProfileDrawerContent(
         modifier = Modifier.fillMaxHeight(),
     ) {
         Column(
-            modifier = Modifier
-                .statusBarsPadding()
-                .fillMaxWidth()
-                .padding(UmainDimens.L),
+            modifier =
+                Modifier
+                    .statusBarsPadding()
+                    .fillMaxWidth()
+                    .padding(UmainDimens.L),
             verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
         ) {
             ProfileHeader(user)
@@ -101,19 +106,21 @@ fun ProfileDrawerContent(
 @Composable
 private fun ProfileHeader(user: User?) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(UmainColors.SurfaceInteractiveLayer)
-            .padding(UmainDimens.M),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(UmainColors.SurfaceInteractiveLayer)
+                .padding(UmainDimens.M),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(UmainDimens.M),
     ) {
         Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(UmainColors.Gold400),
+            modifier =
+                Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(UmainColors.Gold400),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -151,11 +158,12 @@ private fun ProfileDrawerRow(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = UmainDimens.M, vertical = UmainDimens.S),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .clickable(onClick = onClick)
+                .padding(horizontal = UmainDimens.M, vertical = UmainDimens.S),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(UmainDimens.M),
     ) {
@@ -167,3 +175,30 @@ private fun ProfileDrawerRow(
         )
     }
 }
+
+@Preview(name = "Profile drawer — signed in", showBackground = true, widthDp = 320, heightDp = 720)
+@Composable
+private fun ProfileDrawerSignedInPreview() {
+    UmainIO2026Theme {
+        ProfileDrawerContent(
+            user = User(
+                id = "jackson@umain.com",
+                displayName = "Jackson",
+                email = "jackson@umain.com",
+                loyaltyPoints = 3450,
+                memberSince = 2024,
+            ),
+            onSignOut = {},
+            onClose = {},
+        )
+    }
+}
+
+@Preview(name = "Profile drawer — guest", showBackground = true, widthDp = 320, heightDp = 720)
+@Composable
+private fun ProfileDrawerGuestPreview() {
+    UmainIO2026Theme {
+        ProfileDrawerContent(user = null, onSignOut = {}, onClose = {})
+    }
+}
+

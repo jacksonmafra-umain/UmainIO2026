@@ -13,8 +13,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import com.umain.io2026.R
 import com.umain.io2026.ui.theme.UmainColors
 import com.umain.io2026.ui.theme.UmainDimens
+import com.umain.io2026.ui.theme.UmainIO2026Theme
 
 /**
  * The "In-App Empty/Error" component from the Figma design.
@@ -40,10 +43,11 @@ fun UmainEmptyState(
     secondaryAction: ButtonSpec? = null,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = UmainDimens.M)
-            .padding(top = UmainDimens.DeviceTopGutter, bottom = UmainDimens.TitleBarPaddingBottom),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = UmainDimens.M)
+                .padding(top = UmainDimens.DeviceTopGutter, bottom = UmainDimens.TitleBarPaddingBottom),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(UmainDimens.L),
     ) {
@@ -88,4 +92,36 @@ fun UmainEmptyState(
  * Lightweight tuple used for the action slots in [UmainEmptyState] — keeps the
  * call sites readable without forcing both buttons to be passed.
  */
-data class ButtonSpec(val label: String, val onClick: () -> Unit)
+data class ButtonSpec(
+    val label: String,
+    val onClick: () -> Unit,
+)
+
+@Preview(name = "Empty state — both CTAs", showBackground = true, widthDp = 393, heightDp = 720)
+@Composable
+private fun UmainEmptyStatePreview() {
+    UmainIO2026Theme {
+        UmainEmptyState(
+            illustrationRes = R.drawable.illustration_big_mac,
+            title = "Start your order",
+            body = "Select a restaurant or delivery address to get started. " +
+                "Turn on location to find the nearest one.",
+            primaryAction = ButtonSpec(label = "Start order", onClick = {}),
+            secondaryAction = ButtonSpec(label = "Enable location services", onClick = {}),
+        )
+    }
+}
+
+@Preview(name = "Empty state — primary only", showBackground = true, widthDp = 393, heightDp = 640)
+@Composable
+private fun UmainEmptyStateSingleActionPreview() {
+    UmainIO2026Theme {
+        UmainEmptyState(
+            illustrationRes = R.drawable.illustration_big_mac,
+            title = "Welcome to Umain",
+            body = "Sign in with a saved credential to pick up where you left off.",
+            primaryAction = ButtonSpec(label = "Sign in", onClick = {}),
+        )
+    }
+}
+

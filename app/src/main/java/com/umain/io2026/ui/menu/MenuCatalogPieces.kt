@@ -22,12 +22,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.umain.io2026.data.FakeMenuRepository
 import com.umain.io2026.data.model.MenuCategory
 import com.umain.io2026.data.model.MenuItem
 import com.umain.io2026.data.util.toPriceString
 import com.umain.io2026.ui.theme.UmainColors
 import com.umain.io2026.ui.theme.UmainDimens
+import com.umain.io2026.ui.theme.UmainIO2026Theme
 
 /**
  * Horizontal chip row used as the menu category picker.
@@ -42,7 +45,9 @@ fun CategoryChips(
     LazyRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(UmainDimens.Xs),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = UmainDimens.Xs),
+        contentPadding =
+            androidx.compose.foundation.layout
+                .PaddingValues(vertical = UmainDimens.Xs),
     ) {
         items(items = categories, key = { it.id }) { category ->
             CategoryChip(
@@ -64,11 +69,12 @@ private fun CategoryChip(
     val textColor = UmainColors.TextHighEmphasis
 
     Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(UmainDimens.RadiusXxl))
-            .background(background)
-            .clickable(onClick = onClick)
-            .padding(horizontal = UmainDimens.M, vertical = UmainDimens.S),
+        modifier =
+            Modifier
+                .clip(RoundedCornerShape(UmainDimens.RadiusXxl))
+                .background(background)
+                .clickable(onClick = onClick)
+                .padding(horizontal = UmainDimens.M, vertical = UmainDimens.S),
     ) {
         Text(
             text = category.label,
@@ -100,24 +106,25 @@ fun MenuItemGrid(
 @Composable
 private fun MenuItemCard(item: MenuItem) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .border(
-                width = 1.dp,
-                color = UmainColors.BorderButtonSecondary,
-                shape = RoundedCornerShape(20.dp),
-            )
-            .background(UmainColors.SurfaceMainLayer)
-            .padding(UmainDimens.S),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(20.dp))
+                .border(
+                    width = 1.dp,
+                    color = UmainColors.BorderButtonSecondary,
+                    shape = RoundedCornerShape(20.dp),
+                ).background(UmainColors.SurfaceMainLayer)
+                .padding(UmainDimens.S),
         verticalArrangement = Arrangement.spacedBy(UmainDimens.S),
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(110.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(item.accent),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(110.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(item.accent),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -143,3 +150,26 @@ private fun MenuItemCard(item: MenuItem) {
         )
     }
 }
+
+@Preview(name = "Category chips", showBackground = true, widthDp = 393, heightDp = 80)
+@Composable
+private fun CategoryChipsPreview() {
+    UmainIO2026Theme {
+        CategoryChips(
+            categories = FakeMenuRepository.categories,
+            selected = FakeMenuRepository.categories.first(),
+            onSelect = {},
+        )
+    }
+}
+
+@Preview(name = "Menu item grid", showBackground = true, widthDp = 393, heightDp = 640)
+@Composable
+private fun MenuItemGridPreview() {
+    UmainIO2026Theme {
+        MenuItemGrid(
+            items = FakeMenuRepository.items.take(6),
+        )
+    }
+}
+

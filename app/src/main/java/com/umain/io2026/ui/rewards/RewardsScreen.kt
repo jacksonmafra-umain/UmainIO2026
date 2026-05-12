@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,8 +22,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.skydoves.compose.stability.runtime.TraceRecomposition
 import com.umain.io2026.data.FakeRewardsRepository
 import com.umain.io2026.data.UserRepository
 import com.umain.io2026.data.model.Reward
@@ -31,20 +34,28 @@ import com.umain.io2026.ui.common.PrimaryButton
 import com.umain.io2026.ui.common.SecondaryButton
 import com.umain.io2026.ui.theme.UmainColors
 import com.umain.io2026.ui.theme.UmainDimens
+import com.umain.io2026.ui.theme.UmainIO2026Theme
 
 /**
- * Rewards tab.
+ * Rewards tab — stateful entry point.
  *
- * Shows the user's current loyalty balance, an animated progress bar towards
- * the next tier, and a list of rewards split into "redeemable now" and
- * "unlock by earning more points". Progress fills with a spring animation —
- * the Compose-native equivalent of `androidx.dynamicanimation`'s `SpringForce`.
+ * Reads the user's loyalty balance from [UserRepository] and delegates to
+ * [RewardsScreenContent]. Annotated with [TraceRecomposition] because the
+ * spring-driven progress bar inside is a common recomposition hotspot.
  */
 @Composable
+@TraceRecomposition(tag = "RewardsScreen")
 fun RewardsScreen(modifier: Modifier = Modifier) {
     val user by UserRepository.currentUser.collectAsStateWithLifecycle()
-    val points = user?.loyaltyPoints ?: 0
+    RewardsScreenContent(points = user?.loyaltyPoints ?: 0, modifier = modifier)
+}
 
+/** Stateless body of the rewards tab. */
+@Composable
+fun RewardsScreenContent(
+    points: Int,
+    modifier: Modifier = Modifier,
+) {
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -67,12 +78,13 @@ fun RewardsScreen(modifier: Modifier = Modifier) {
 @Composable
 private fun RewardsHeader(points: Int, modifier: Modifier = Modifier) {
     val nextTier = RewardTier.values().firstOrNull { it.threshold > points }
-    val progressTarget = if (nextTier == null) {
-        1f
-    } else {
-        val previous = RewardTier.values().lastOrNull { it.threshold <= points }?.threshold ?: 0
-        ((points - previous).toFloat() / (nextTier.threshold - previous)).coerceIn(0f, 1f)
-    }
+    val progressTarget =
+        if (nextTier == null) {
+            1f
+        } else {
+            val previous = RewardTier.values().lastOrNull { it.threshold <= points }?.threshold ?: 0
+            ((points - previous).toFloat() / (nextTier.threshold - previous)).coerceIn(0f, 1f)
+        }
     val progress by animateFloatAsState(
         targetValue = progressTarget,
         animationSpec = spring(
@@ -95,7 +107,6 @@ private fun RewardsHeader(points: Int, modifier: Modifier = Modifier) {
             color = UmainColors.TextMediumEmphasis,
         )
 
-        // Progress bar
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -120,7 +131,7 @@ private fun RewardsList(points: Int, modifier: Modifier = Modifier) {
 
     LazyColumn(
         modifier = modifier.fillMaxWidth(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+        contentPadding = PaddingValues(
             horizontal = UmainDimens.M,
             vertical = UmainDimens.M,
         ),
@@ -181,5 +192,21 @@ private fun RewardRow(reward: Reward, unlocked: Boolean) {
         } else {
             SecondaryButton(label = "Locked", onClick = {}, enabled = false)
         }
+    }
+}
+
+@Preview(name = "Rewards — partial unlock", showBackground = true, widthDp = 393, heightDp = 852)
+@Composable
+private fun RewardsScreenContentPreview() {
+    UmainIO2026Theme {
+        RewardsScreenContent(points = 3450)
+    }
+}
+
+@Preview(name = "Rewards — top tier", showBackground = true, widthDp = 393, heightDp = 852)
+@Composable
+private fun RewardsScreenContentTopTierPreview() {
+    UmainIO2026Theme {
+        RewardsScreenContent(points = 10000)
     }
 }

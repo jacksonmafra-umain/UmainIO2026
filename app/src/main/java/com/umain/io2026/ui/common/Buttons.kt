@@ -11,8 +11,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.umain.io2026.ui.theme.UmainColors
 import com.umain.io2026.ui.theme.UmainDimens
+import com.umain.io2026.ui.theme.UmainIO2026Theme
 
 /**
  * Primary CTA button matching the gold pill in Figma (Fill / Button / Primary).
@@ -33,12 +36,13 @@ fun PrimaryButton(
         enabled = enabled,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(UmainDimens.RadiusXxl),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = UmainColors.FillButtonPrimary,
-            contentColor = UmainColors.TextConstantDark,
-            disabledContainerColor = UmainColors.FillButtonPrimary.copy(alpha = 0.4f),
-            disabledContentColor = UmainColors.TextConstantDark.copy(alpha = 0.4f),
-        ),
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = UmainColors.FillButtonPrimary,
+                contentColor = UmainColors.TextConstantDark,
+                disabledContainerColor = UmainColors.FillButtonPrimary.copy(alpha = 0.4f),
+                disabledContentColor = UmainColors.TextConstantDark.copy(alpha = 0.4f),
+            ),
         contentPadding = ButtonDefaults.ContentPadding,
     ) {
         Text(
@@ -64,10 +68,11 @@ fun SecondaryButton(
         enabled = enabled,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(UmainDimens.RadiusXxl),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = UmainColors.FillButtonSecondary,
-            contentColor = UmainColors.TextHighEmphasis,
-        ),
+        colors =
+            ButtonDefaults.outlinedButtonColors(
+                containerColor = UmainColors.FillButtonSecondary,
+                contentColor = UmainColors.TextHighEmphasis,
+            ),
         border = BorderStroke(UmainDimens.StrokeDefault, UmainColors.BorderButtonSecondary),
     ) {
         Text(
@@ -77,3 +82,28 @@ fun SecondaryButton(
         )
     }
 }
+
+@Preview(name = "Primary button — enabled", showBackground = true, widthDp = 360, heightDp = 80)
+@Composable
+private fun PrimaryButtonPreview() {
+    UmainIO2026Theme {
+        PrimaryButton(label = "Sign in", onClick = {}, modifier = Modifier.padding(16.dp))
+    }
+}
+
+@Preview(name = "Primary button — disabled", showBackground = true, widthDp = 360, heightDp = 80)
+@Composable
+private fun PrimaryButtonDisabledPreview() {
+    UmainIO2026Theme {
+        PrimaryButton(label = "Continue", onClick = {}, enabled = false, modifier = Modifier.padding(16.dp))
+    }
+}
+
+@Preview(name = "Secondary button", showBackground = true, widthDp = 360, heightDp = 80)
+@Composable
+private fun SecondaryButtonPreview() {
+    UmainIO2026Theme {
+        SecondaryButton(label = "Enable location services", onClick = {}, modifier = Modifier.padding(16.dp))
+    }
+}
+

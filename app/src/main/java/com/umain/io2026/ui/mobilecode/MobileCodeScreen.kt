@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,30 +29,39 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.skydoves.compose.stability.runtime.TraceRecomposition
 import com.umain.io2026.data.UserRepository
 import com.umain.io2026.ui.theme.UmainColors
 import com.umain.io2026.ui.theme.UmainDimens
+import com.umain.io2026.ui.theme.UmainIO2026Theme
 import kotlin.math.absoluteValue
 
 /**
- * Mobile Code tab.
+ * Mobile Code tab — stateful entry point.
  *
  * Renders a faux QR code derived from the signed-in user's id. The matrix is
- * deterministic per user so the same user always sees the same pattern across
- * cold starts, while a thin highlight animates over the surface as a "still
- * alive" hint.
+ * deterministic per user so the same user always sees the same pattern.
+ * A thin gold highlight animates over the surface as a "still alive" hint.
  *
- * No real QR encoding is performed — the showcase shipped here is a visual
- * stand-in. Swap [generateMatrix] for a real QR library (e.g. ZXing) without
- * touching the rest of the screen.
+ * Swap [generateMatrix] for a real QR library (e.g. ZXing) without touching
+ * the rest of the screen.
  */
 @Composable
+@TraceRecomposition(tag = "MobileCodeScreen")
 fun MobileCodeScreen(modifier: Modifier = Modifier) {
     val user by UserRepository.currentUser.collectAsStateWithLifecycle()
-    val identifier = user?.id ?: "guest"
+    MobileCodeScreenContent(identifier = user?.id ?: "guest", modifier = modifier)
+}
 
+/** Stateless body of the mobile-code tab. */
+@Composable
+fun MobileCodeScreenContent(
+    identifier: String,
+    modifier: Modifier = Modifier,
+) {
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -127,7 +135,6 @@ private fun QrLikeCanvas(identifier: String) {
                     }
                 }
             }
-            // Highlight bar.
             drawRect(
                 color = UmainColors.Gold400.copy(alpha = 0.35f),
                 topLeft = Offset(0f, size.height * scanY - cellSize),
@@ -145,14 +152,22 @@ private fun generateMatrix(seed: String): Array<BooleanArray> {
     val size = 25
     val random = java.util.Random(seed.hashCode().toLong())
     val matrix = Array(size) { BooleanArray(size) { random.nextBoolean() } }
-    // Carve finder squares in the three classic corners.
     listOf(0 to 0, 0 to size - 7, size - 7 to 0).forEach { (row, col) ->
-        for (r in row until row + 7) for (c in col until col + 7) {
-            matrix[r][c] = r == row || r == row + 6 ||
+        for (r in row until row + 7) {
+            for (c in col until col + 7) {
+                matrix[r][c] = r == row || r == row + 6 ||
                     c == col || c == col + 6 ||
                     (r in row + 2..row + 4 && c in col + 2..col + 4)
+            }
         }
     }
     return matrix
 }
 
+@Preview(name = "Mobile code — signed in", showBackground = true, widthDp = 393, heightDp = 852)
+@Composable
+private fun MobileCodeScreenContentPreview() {
+    UmainIO2026Theme {
+        MobileCodeScreenContent(identifier = "jackson@umain.com")
+    }
+}

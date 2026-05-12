@@ -27,11 +27,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.umain.io2026.R
 import com.umain.io2026.navigation.TopLevelDestination
 import com.umain.io2026.ui.theme.UmainColors
 import com.umain.io2026.ui.theme.UmainDimens
+import com.umain.io2026.ui.theme.UmainIO2026Theme
 
 /**
  * Floating pill-shaped tab bar at the bottom of the main scaffold.
@@ -53,28 +55,29 @@ fun UmainBottomTabBar(
     modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            // Lift the floating pill above the gesture / 3-button navigation bar
-            // so edge-to-edge windows never paint the system inset over it.
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(
-                horizontal = UmainDimens.DeviceSideGutter,
-                vertical = UmainDimens.DeviceTopGutter,
-            ),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                // Lift the floating pill above the gesture / 3-button navigation bar
+                // so edge-to-edge windows never paint the system inset over it.
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .padding(
+                    horizontal = UmainDimens.DeviceSideGutter,
+                    vertical = UmainDimens.DeviceTopGutter,
+                ),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .shadow(
-                    elevation = 12.dp,
-                    shape = RoundedCornerShape(UmainDimens.RadiusXl),
-                    ambientColor = UmainColors.ShadowDefault,
-                    spotColor = UmainColors.ShadowDefault,
-                )
-                .clip(RoundedCornerShape(UmainDimens.RadiusXl))
-                .background(UmainColors.TabBarDefault)
-                .padding(2.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .shadow(
+                        elevation = 12.dp,
+                        shape = RoundedCornerShape(UmainDimens.RadiusXl),
+                        ambientColor = UmainColors.ShadowDefault,
+                        spotColor = UmainColors.ShadowDefault,
+                    ).clip(RoundedCornerShape(UmainDimens.RadiusXl))
+                    .background(UmainColors.TabBarDefault)
+                    .padding(2.dp),
             horizontalArrangement = Arrangement.spacedBy(0.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -105,10 +108,11 @@ private fun BottomTabItem(
     // `Corner size in Px can't be negative`. Clamp to `>= 0.dp`.
     val cornerRadius by animateDpAsState(
         targetValue = if (isSelected) UmainDimens.RadiusXl else 0.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessLow,
-        ),
+        animationSpec =
+            spring(
+                dampingRatio = Spring.DampingRatioLowBouncy,
+                stiffness = Spring.StiffnessLow,
+            ),
         label = "tab-corner",
     )
     val safeCornerRadius = cornerRadius.coerceAtLeast(0.dp)
@@ -117,11 +121,12 @@ private fun BottomTabItem(
         if (isSelected) UmainColors.SurfaceInteractiveLayer else Color.Transparent
 
     Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(safeCornerRadius))
-            .background(containerColor)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+        modifier =
+            modifier
+                .clip(RoundedCornerShape(safeCornerRadius))
+                .background(containerColor)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(UmainDimens.Xxs),
     ) {
@@ -135,6 +140,30 @@ private fun BottomTabItem(
             text = destination.label,
             style = MaterialTheme.typography.labelSmall,
             color = UmainColors.TextHighEmphasis,
+        )
+    }
+}
+
+@Preview(name = "Bottom tab bar — Menu selected", showBackground = true, widthDp = 393, heightDp = 120)
+@Composable
+private fun UmainBottomTabBarPreview() {
+    UmainIO2026Theme {
+        UmainBottomTabBar(
+            destinations = TopLevelDestination.values().toList(),
+            selected = TopLevelDestination.Menu,
+            onSelect = {},
+        )
+    }
+}
+
+@Preview(name = "Bottom tab bar — For You selected", showBackground = true, widthDp = 393, heightDp = 120)
+@Composable
+private fun UmainBottomTabBarForYouPreview() {
+    UmainIO2026Theme {
+        UmainBottomTabBar(
+            destinations = TopLevelDestination.values().toList(),
+            selected = TopLevelDestination.ForYou,
+            onSelect = {},
         )
     }
 }

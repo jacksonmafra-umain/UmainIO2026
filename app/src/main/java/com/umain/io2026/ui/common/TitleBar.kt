@@ -24,10 +24,12 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.umain.io2026.R
 import com.umain.io2026.ui.theme.UmainColors
 import com.umain.io2026.ui.theme.UmainDimens
+import com.umain.io2026.ui.theme.UmainIO2026Theme
 
 /**
  * Title bar used at the top of every main screen.
@@ -56,10 +58,11 @@ fun UmainTitleBar(
         WindowInsets.statusBars.asPaddingValues()
 
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(background)
-            .padding(top = statusBarPadding.calculateTopPadding()),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .background(background)
+                .padding(top = statusBarPadding.calculateTopPadding()),
     ) {
         // Title block, centered within the bar.
         Text(
@@ -67,25 +70,27 @@ fun UmainTitleBar(
             style = MaterialTheme.typography.titleLarge,
             color = UmainColors.TextConstantDark,
             textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    top = UmainDimens.TitleBarPaddingTop,
-                    bottom = UmainDimens.TitleBarPaddingBottom,
-                    start = 75.dp,
-                    end = 75.dp,
-                ),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        top = UmainDimens.TitleBarPaddingTop,
+                        bottom = UmainDimens.TitleBarPaddingBottom,
+                        start = 75.dp,
+                        end = 75.dp,
+                    ),
         )
 
         // Floating left action — the profile bubble.
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    top = UmainDimens.TitleBarActionsPaddingTop,
-                    start = UmainDimens.DeviceSideGutter,
-                    end = UmainDimens.DeviceSideGutter,
-                ),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        top = UmainDimens.TitleBarActionsPaddingTop,
+                        start = UmainDimens.DeviceSideGutter,
+                        end = UmainDimens.DeviceSideGutter,
+                    ),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top,
         ) {
@@ -105,10 +110,11 @@ private fun ProfileActionButton(onClick: () -> Unit) {
         shape = CircleShape,
         color = UmainColors.SurfaceTopLayer,
         shadowElevation = 4.dp,
-        modifier = Modifier
-            .size(UmainDimens.TitleBarActionSize)
-            .shadow(elevation = 4.dp, shape = CircleShape)
-            .clickable(onClick = onClick),
+        modifier =
+            Modifier
+                .size(UmainDimens.TitleBarActionSize)
+                .shadow(elevation = 4.dp, shape = CircleShape)
+                .clickable(onClick = onClick),
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
@@ -120,3 +126,12 @@ private fun ProfileActionButton(onClick: () -> Unit) {
         }
     }
 }
+
+@Preview(name = "Title bar — Menu", showBackground = true, widthDp = 393, heightDp = 200)
+@Composable
+private fun UmainTitleBarPreview() {
+    UmainIO2026Theme {
+        UmainTitleBar(title = "Menu", onProfileClick = {})
+    }
+}
+
