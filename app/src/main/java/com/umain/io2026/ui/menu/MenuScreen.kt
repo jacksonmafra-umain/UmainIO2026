@@ -1,5 +1,6 @@
 package com.umain.io2026.ui.menu
 
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,12 +13,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import com.skydoves.compose.stability.runtime.TraceRecomposition
 import com.umain.io2026.R
@@ -47,6 +50,7 @@ fun MenuScreen(modifier: Modifier = Modifier) {
     MenuScreenContent(
         locationEnabled = locationEnabled,
         onEnableLocation = { locationEnabled = true },
+        onExitCatalog = { locationEnabled = false },
         modifier = modifier,
     )
 }
@@ -56,8 +60,28 @@ fun MenuScreen(modifier: Modifier = Modifier) {
 fun MenuScreenContent(
     locationEnabled: Boolean,
     onEnableLocation: () -> Unit,
+    onExitCatalog: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Predictive Back showcase. When the user is inside the catalog and
+    // gestures back from the screen edge, peel the catalog away with the
+    // gesture progress driving the scale + translation; if the gesture
+    // commits we hand control back to the FTU empty state by calling
+    // [onExitCatalog].
+    val peelProgress = remember { mutableFloatStateOf(0f) }
+    PredictiveBackHandler(enabled = locationEnabled) { progressFlow ->
+        try {
+            progressFlow.collect { event ->
+                peelProgress.floatValue = event.progress
+            }
+            onExitCatalog()
+        } catch (_: kotlinx.coroutines.CancellationException) {
+            // Gesture cancelled mid-swipe — snap back.
+        } finally {
+            peelProgress.floatValue = 0f
+        }
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -68,7 +92,17 @@ fun MenuScreenContent(
                 .fillMaxSize()
                 .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
                 .background(UmainColors.SurfaceMainLayer)
-                .padding(horizontal = UmainDimens.M),
+                .padding(horizontal = UmainDimens.M)
+                .graphicsLayer {
+                    // Scale slightly down and shift the page right as the user
+                    // pulls back from the edge — matches the system back
+                    // animation seen on the launcher.
+                    val p = peelProgress.floatValue.coerceIn(0f, 1f)
+                    scaleX = 1f - p * 0.08f
+                    scaleY = 1f - p * 0.08f
+                    translationX = p * 64f
+                    alpha = 1f - p * 0.2f
+                },
         ) {
             Spacer(modifier = Modifier.height(UmainDimens.DeviceTopGutter))
 
@@ -114,7 +148,11 @@ private fun ColumnScope.MenuCatalog(modifier: Modifier = Modifier) {
 @Composable
 private fun MenuScreenFtuPreview() {
     UmainIO2026Theme {
-        MenuScreenContent(locationEnabled = false, onEnableLocation = {})
+        MenuScreenContent(
+            locationEnabled = false,
+            onEnableLocation = {},
+            onExitCatalog = {},
+        )
     }
 }
 
@@ -122,6 +160,10 @@ private fun MenuScreenFtuPreview() {
 @Composable
 private fun MenuScreenCatalogPreview() {
     UmainIO2026Theme {
-        MenuScreenContent(locationEnabled = true, onEnableLocation = {})
+        MenuScreenContent(
+            locationEnabled = true,
+            onEnableLocation = {},
+            onExitCatalog = {},
+        )
     }
 }
