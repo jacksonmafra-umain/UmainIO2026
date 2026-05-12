@@ -6,7 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -77,6 +80,13 @@ fun RegisterScreenContent(
         modifier = modifier
             .fillMaxSize()
             .background(UmainColors.SurfaceMainLayer)
+            // Title + body + two text fields + optional message + two
+            // buttons overflows the available height in landscape, and
+            // the soft keyboard eats more of it when an OutlinedTextField
+            // is focused. \`verticalScroll\` + \`imePadding\` keep the
+            // currently-focused field visible above the keyboard.
+            .verticalScroll(rememberScrollState())
+            .imePadding()
             .padding(horizontal = UmainDimens.M, vertical = UmainDimens.Xl),
         verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
         horizontalAlignment = Alignment.CenterHorizontally,
