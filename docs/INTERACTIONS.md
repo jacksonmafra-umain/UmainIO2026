@@ -119,6 +119,49 @@ Two entry points wired to in-app buttons:
   `setOnlyAlertOnce(true)` are the canonical Live Update flags.
   The final tap calls `clearLiveUpdate(context)`.
 
+## CoordinatorLayout — `UmainCoordinatorBanner`
+
+[`ui/common/CoordinatorBanner.kt`](../app/src/main/java/com/umain/io2026/ui/common/CoordinatorBanner.kt)
+hosts a real `androidx.coordinatorlayout.widget.CoordinatorLayout`
+inside an `AndroidView` so the View-system Behavior contract is
+exercised end-to-end. A custom `LiftOnDragBehavior` overrides
+`onLayoutChild` and returns `true` to claim the step; it translates
+the child 4 dp upward as a tangible proof that the behaviour is
+participating in layout. Tap dismisses the banner. Future iterations
+can swap in `SwipeDismissBehavior` once the project opts into
+`com.google.android.material:material`.
+
+## Concurrent — `MobileCodeFuture`
+
+[`platform/MobileCodeFuture.kt`](../app/src/main/java/com/umain/io2026/platform/MobileCodeFuture.kt)
+turns the signed-in mobile code into a
+`com.google.common.util.concurrent.ListenableFuture<String>` via
+`CallbackToFutureAdapter.getFuture { ... }` from
+`androidx.concurrent:concurrent-futures-ktx:1.3.0`. The future is
+intentionally Guava-shaped so consumers outside the coroutine world —
+WorkManager `ListenableWorker`, the Car App template host, a
+`RemoteViewsService` factory — can call into it without bringing
+coroutines along.
+
+## Car App — `MobileCodeCarService`
+
+[`platform/MobileCodeCarService.kt`](../app/src/main/java/com/umain/io2026/platform/MobileCodeCarService.kt)
+is the Android Auto / Automotive OS surface. The lifecycle:
+
+1. The host (phone-side Android Auto, in-car Automotive OS) binds to
+   the service declared in `AndroidManifest.xml`.
+2. `onCreateSession()` returns a `Session` whose first screen is
+   `MobileCodeCarScreen`.
+3. The screen renders a `MessageTemplate` (built via the new
+   `Header.Builder` API) reading the signed-in user from
+   `UserRepository`. The `Refresh` action calls `invalidate()` to
+   re-render.
+
+The two `uses-feature` flags in the manifest (`automotive` and
+`templates_host`) are both `required=false` so phone-only installs
+still work. The service is dormant on a phone without a paired car —
+the code is on the classpath ready to ship.
+
 ## ConstraintLayout — `ProfileHeader`
 
 The drawer header is the only place in the showcase where Compose's

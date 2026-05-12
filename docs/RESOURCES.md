@@ -41,9 +41,12 @@ library cited in the brief to the source file that uses it.
 | `androidx.credentials:credentials` + `:credentials-play-services-auth` | `1.6.0` | `auth/CredentialAuthClient.kt` |
 | `androidx.drawerlayout:drawerlayout` | `1.2.0` | spiritual basis of `ModalNavigationDrawer` usage in `MainScaffold.kt` |
 | `androidx.dynamicanimation:dynamicanimation-ktx` | `1.1.0` | basis of the spring animations on the tab bar (`ui/common/BottomTabBar.kt`) and rewards progress bar (`ui/rewards/RewardsScreen.kt`) |
-| `androidx.coordinatorlayout:coordinatorlayout` | `1.3.0` | basis of the title-bar + bottom-bar layout coordination via `Scaffold` |
-| `androidx.concurrent:concurrent-futures-ktx` | `1.3.0` | adopter parity with the brief |
-| `androidx.collection:collection-ktx` | `1.6.0` | adopter parity |
+| `androidx.coordinatorlayout:coordinatorlayout` | `1.3.0` | `ui/common/CoordinatorBanner.kt` — `AndroidView`-hosted `CoordinatorLayout` + a custom `LiftOnDragBehavior` so the View-system Behavior contract is exercised end-to-end without pulling in `com.google.android.material` |
+| `androidx.concurrent:concurrent-futures-ktx` | `1.3.0` | `platform/MobileCodeFuture.kt` — `CallbackToFutureAdapter.getFuture { ... }` bridges `UserRepository.currentUser` into a `ListenableFuture<String>` for callers outside the coroutine world (WorkManager, the Car App template host, a RemoteViewsService factory) |
+| `androidx.collection:collection-ktx` | `1.6.0` | `data/FakeMenuRepository.kt` — `MutableScatterMap` builds two read-only `ScatterMap` indexes (`itemsByCategory`, `itemById`) so the menu grid and the new `findById` lookup are O(1) instead of linear scans |
+| `androidx.car.app:app` | `1.7.0` | `platform/MobileCodeCarService.kt` — `CarAppService` + `MessageTemplate`-rendering `MobileCodeCarScreen`; manifest declares the Auto/Automotive uses-feature flags + the `androidx.car.app.minCarApiLevel` meta-data |
+| `com.google.guava:guava` | `33.4.0-android` | classpath dep so `androidx.concurrent` can resolve the `com.google.common.util.concurrent.ListenableFuture` interface it compiles against |
+| `androidx.compose.remote:remote-creation` + `remote-player` | `1.0.0-alpha04` | **catalog only** — alpha API surface still volatile, no consumer in `app/build.gradle.kts` yet |
 | `androidx.core:core-ktx` | `1.18.0` | `MainActivity.kt`, `ui/common/TitleBar.kt` (`statusBars`) |
 | `androidx.core:core-splashscreen` | `1.2.0` | `MainActivity.kt` + `res/values/themes.xml` |
 | `androidx.core:core-google-shortcuts` | `1.2.0-alpha01` | `platform/MobileCodeShortcut.kt` — publishes the Mobile Code dynamic shortcut via `ShortcutManagerCompat.pushDynamicShortcut` |
@@ -120,9 +123,14 @@ annotated with `@TraceRecomposition` — that wires up `UserRepository` /
 | Library | Reason |
 |---|---|
 | `androidx.glance:glance-wear` | Needs a Wear OS target — separate sourceset / module. |
-| `androidx.car.app:app` | Needs an automotive feature manifest + a `CarAppService`; warrants a dedicated `:auto` module. |
-| `androidx.compose.remote:*` | Still alpha; runtime support and tooling are patchy. |
 | `core-animation` | The screens already use Compose's `animate*AsState`, `rememberInfiniteTransition` and `spring()`. Pulling `core-animation` would duplicate the surface without a feature to drive it. |
+| `com.google.android.material:material` | Carrying the XML Material library only to use `SwipeDismissBehavior` on the CoordinatorLayout would balloon the APK. The custom `LiftOnDragBehavior` in `CoordinatorBanner.kt` showcases the Behavior contract without it. |
+
+### Catalog-only
+
+| Library | Reason |
+|---|---|
+| `androidx.compose.remote:remote-creation` + `remote-player` | Alpha API surface still in flux. Catalog entry is wired so flipping the implementation on is one line in `app/build.gradle.kts` once the API stabilises. |
 
 Add any of them later by following the same pattern as the Glance receiver
 in `widget/`.
