@@ -14,8 +14,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.constraintlayout.compose.ChainStyle
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Favorite
@@ -112,24 +115,42 @@ fun ProfileDrawerContent(
     }
 }
 
+/**
+ * Drawer header — refactored to ConstraintLayout for the canonical
+ * "avatar on the left + multi-line column of text on the right, both
+ * vertically centred against the tallest column" recipe.
+ *
+ *  - The text lines are arranged as a packed vertical chain anchored
+ *    between the parent's top and bottom, so the whole text block stays
+ *    vertically centred regardless of how many lines render (a guest
+ *    user only renders two).
+ *  - The avatar's top/bottom anchors link to the text chain's first
+ *    and last refs, so the avatar centres against whatever the chain
+ *    measures out to.
+ *  - The text refs use `Dimension.fillToConstraints` for width so a
+ *    very long email truncates within the row instead of overflowing.
+ */
 @Composable
 private fun ProfileHeader(user: User?) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(UmainColors.SurfaceInteractiveLayer)
-                .padding(UmainDimens.M),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(UmainDimens.M),
+    ConstraintLayout(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(UmainColors.SurfaceInteractiveLayer)
+            .padding(UmainDimens.M),
     ) {
+        val (avatar, name, email, meta) = createRefs()
+
         Box(
-            modifier =
-                Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .background(UmainColors.Gold400),
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(UmainColors.Gold400)
+                .constrainAs(avatar) {
+                    start.linkTo(parent.start)
+                    top.linkTo(name.top)
+                    bottom.linkTo((if (user != null) meta else email).bottom)
+                },
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -138,25 +159,53 @@ private fun ProfileHeader(user: User?) {
                 color = UmainColors.TextConstantDark,
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = user?.displayName ?: "Guest",
-                style = MaterialTheme.typography.titleMedium,
-                color = UmainColors.TextHighEmphasis,
-            )
-            Text(
-                text = user?.email ?: "Not signed in",
-                style = MaterialTheme.typography.bodyMedium,
-                color = UmainColors.TextMediumEmphasis,
-            )
-            if (user != null) {
-                Text(
-                    text = "Member since ${user.memberSince} · ${user.loyaltyPoints} pts",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = UmainColors.TextMediumEmphasis,
-                )
-            }
-        }
+
+        Text(
+            text = user?.displayName ?: "Guest",
+            style = MaterialTheme.typography.titleMedium,
+            color = UmainColors.TextHighEmphasis,
+            maxLines = 1,
+            modifier = Modifier.constrainAs(name) {
+                start.linkTo(avatar.end, margin = UmainDimens.M)
+                end.linkTo(parent.end)
+                top.linkTo(parent.top)
+                width = Dimension.fillToConstraints
+            },
+        )
+        Text(
+            text = user?.email ?: "Not signed in",
+            style = MaterialTheme.typography.bodyMedium,
+            color = UmainColors.TextMediumEmphasis,
+            maxLines = 1,
+            modifier = Modifier.constrainAs(email) {
+                start.linkTo(name.start)
+                end.linkTo(parent.end)
+                top.linkTo(name.bottom, margin = 2.dp)
+                width = Dimension.fillToConstraints
+            },
+        )
+        Text(
+            text = user?.let { "Member since ${it.memberSince} · ${it.loyaltyPoints} pts" } ?: "",
+            style = MaterialTheme.typography.bodyMedium,
+            color = UmainColors.TextMediumEmphasis,
+            maxLines = 1,
+            modifier = Modifier.constrainAs(meta) {
+                start.linkTo(name.start)
+                end.linkTo(parent.end)
+                top.linkTo(email.bottom, margin = 2.dp)
+                bottom.linkTo(parent.bottom)
+                width = Dimension.fillToConstraints
+                visibility = if (user == null) {
+                    androidx.constraintlayout.compose.Visibility.Gone
+                } else {
+                    androidx.constraintlayout.compose.Visibility.Visible
+                }
+            },
+        )
+
+        // Packed vertical chain on the three text refs so they cluster
+        // against the avatar's vertical centre without manual padding.
+        createVerticalChain(name, email, meta, chainStyle = ChainStyle.Packed)
     }
 }
 
