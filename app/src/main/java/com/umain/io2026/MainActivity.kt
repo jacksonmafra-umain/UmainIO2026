@@ -10,6 +10,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.umain.io2026.auth.AuthViewModel
 import com.umain.io2026.navigation.AppNavGraph
+import com.umain.io2026.platform.MobileCodeShortcut
+import com.umain.io2026.platform.PerformanceProbe
+import com.umain.io2026.platform.SecurityStateLogger
 import com.umain.io2026.ui.theme.UmainIO2026Theme
 
 /**
@@ -23,7 +26,6 @@ import com.umain.io2026.ui.theme.UmainIO2026Theme
  * the status-bar inset, mirroring the Figma reference.
  */
 class MainActivity : FragmentActivity() {
-
     override fun onCreate(savedInstanceState: Bundle?) {
         // `installSplashScreen` must be called before `super.onCreate` so the
         // SplashScreen API can swap in the themed splash drawable before
@@ -32,13 +34,22 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        // Platform hooks — register the Mobile Code shortcut surfaced to
+        // Google Search and emit the device performance class + SPL into
+        // logcat. None of these block UI; they are deliberately lightweight.
+        MobileCodeShortcut.register(applicationContext)
+        PerformanceProbe.log(applicationContext)
+        SecurityStateLogger.log(applicationContext)
+
         setContent {
             UmainIO2026Theme {
-                val authViewModel: AuthViewModel = viewModel(
-                    factory = viewModelFactory {
-                        initializer { AuthViewModel.create(applicationContext) }
-                    },
-                )
+                val authViewModel: AuthViewModel =
+                    viewModel(
+                        factory =
+                            viewModelFactory {
+                                initializer { AuthViewModel.create(applicationContext) }
+                            },
+                    )
                 AppNavGraph(authViewModel = authViewModel)
             }
         }
