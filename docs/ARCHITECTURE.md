@@ -22,12 +22,21 @@ com.umain.io2026
 ├── navigation/
 │   ├── AppNavGraph.kt       ← Auth vs Main switcher + auth NavHost
 │   └── Destinations.kt      ← TopLevelDestination enum + Routes constants
+├── platform/                ← Core / Security integrations
+│   ├── MobileCodeShortcut.kt   ← core-google-shortcuts
+│   ├── PerformanceProbe.kt     ← core-performance
+│   ├── RoleSnapshot.kt         ← core-role
+│   └── SecurityStateLogger.kt  ← androidx.security:security-state
+├── widget/                  ← Glance AppWidget
+│   ├── RewardsWidget.kt
+│   └── RewardsWidgetReceiver.kt
 └── ui/
-    ├── auth/                ← LoginScreen, RegisterScreen
-    ├── common/              ← Buttons, TitleBar, BottomTabBar, EmptyState
-    ├── home/HomeScreen.kt
-    ├── main/MainScaffold.kt ← Scaffold + ModalNavigationDrawer
-    ├── menu/MenuScreen.kt   ← FTU empty state + catalog
+    ├── auth/                ← LoginScreen + RegisterScreen (stateful)
+    │                          + LoginScreenContent / RegisterScreenContent (preview-friendly)
+    ├── common/              ← Buttons, TitleBar, BottomTabBar, EmptyState (all with @Preview)
+    ├── home/HomeScreen.kt   ← Stateful + HomeScreenContent stateless body
+    ├── main/MainScaffold.kt ← CompactScaffold + ExpandedScaffold + Material 3 Adaptive
+    ├── menu/                ← MenuScreen + MenuCatalogPieces (CategoryChips, MenuItemGrid)
     ├── mobilecode/MobileCodeScreen.kt
     ├── profile/ProfileDrawer.kt
     ├── rewards/RewardsScreen.kt
@@ -45,9 +54,17 @@ com.umain.io2026
    `androidx.credentials` + `androidx.biometric` artifacts. It contains
    no Composables.
 3. **`ui`** depends on `auth` and `data`. It is the only layer that
-   imports Compose.
+   imports Compose. Each screen file declares two composables:
+   a **stateful** entry point (`HomeScreen`, `MenuScreen`, …) annotated with
+   `@TraceRecomposition`, and a **stateless** `XxxScreenContent` sibling that
+   every `@Preview` block targets.
 4. **`navigation`** orchestrates `ui` and `auth`; it is the only layer
    that imports `androidx.navigation.compose`.
+5. **`platform`** holds Core / Security adapters (`core-google-shortcuts`,
+   `core-performance`, `core-role`, `security-state`). It is invoked once
+   from `MainActivity.onCreate` and never reads UI state.
+6. **`widget`** hosts the Glance `AppWidget`. It reads `UserRepository`
+   directly because Glance composition runs outside of any Activity scope.
 
 ## State propagation
 

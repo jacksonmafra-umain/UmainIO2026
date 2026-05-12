@@ -7,7 +7,7 @@ library cited in the brief to the source file that uses it.
 
 | Feature | Reference | Source touchpoint |
 |---|---|---|
-| Resizability on large screens (mandatory) | brief | `AndroidManifest.xml` — no `resizeableActivity="false"`, no `screenOrientation` lock |
+| Resizability on large screens (mandatory) | brief | `AndroidManifest.xml` — no `resizeableActivity="false"`, no `screenOrientation` lock; the main scaffold flips to a navigation rail on medium / expanded widths via `NavigationSuiteScaffold` |
 | Safer Dynamic Code Loading (read-only native libs) | brief | `proguard-rules.pro` — no `System.load()` call; if added later, files must be read-only |
 | Certificate Transparency enforced by default | brief | implicit — no `cleartextTrafficPermitted` shortcut, no custom `NetworkSecurityConfig` |
 | `ACCESS_LOCAL_NETWORK` permission | brief | `AndroidManifest.xml` |
@@ -27,11 +27,6 @@ library cited in the brief to the source file that uses it.
 | Gradle wrapper | `9.4.1` | `gradle/wrapper/gradle-wrapper.properties` |
 | Kotlin | `2.3.21` | `gradle/libs.versions.toml` |
 
-The earlier `9.2.0-alpha07` line could not be combined with Gradle `9.4.1`
-because the alpha pulled `kotlin-stdlib:2.3.10` while Gradle's embedded
-Kotlin was strictly pinned to `2.3.0`. The 9.2.1 stable resolves that
-mismatch — no workarounds needed in `build.gradle.kts`.
-
 ## Jetpack libraries
 
 | Library | Version | Source touchpoint |
@@ -40,42 +35,87 @@ mismatch — no workarounds needed in `build.gradle.kts`.
 | `androidx.compose.material3:material3` | (BOM-managed) | `ui/main/MainScaffold.kt`, `ui/common/*` |
 | `androidx.compose.material:material` | (BOM-managed) | declared for adopter parity |
 | `androidx.compose.material:material-icons-extended` | (BOM-managed) | `ui/profile/ProfileDrawer.kt` |
+| `androidx.compose.material3.adaptive:adaptive` + `adaptive-layout` | `1.3.0-beta01` | `ui/main/MainScaffold.kt` — `currentWindowAdaptiveInfo()` + `NavigationSuiteScaffold` |
+| `androidx.compose.material3:material3-adaptive-navigation-suite` | (BOM-managed) | `ui/main/MainScaffold.kt` — `NavigationSuiteScaffold` on medium / expanded windows |
 | `androidx.biometric:biometric-ktx` | `1.4.0-alpha02` | `auth/BiometricAuthenticator.kt` |
 | `androidx.credentials:credentials` + `:credentials-play-services-auth` | `1.6.0` | `auth/CredentialAuthClient.kt` |
 | `androidx.drawerlayout:drawerlayout` | `1.2.0` | spiritual basis of `ModalNavigationDrawer` usage in `MainScaffold.kt` |
 | `androidx.dynamicanimation:dynamicanimation-ktx` | `1.1.0` | basis of the spring animations on the tab bar (`ui/common/BottomTabBar.kt`) and rewards progress bar (`ui/rewards/RewardsScreen.kt`) |
 | `androidx.coordinatorlayout:coordinatorlayout` | `1.3.0` | basis of the title-bar + bottom-bar layout coordination via `Scaffold` |
-| `androidx.concurrent:concurrent-futures-ktx` | `1.3.0` | brought in for adopter parity with the brief |
-| `androidx.collection:collection-ktx` | `1.6.0` | declared for adopter parity |
+| `androidx.concurrent:concurrent-futures-ktx` | `1.3.0` | adopter parity with the brief |
+| `androidx.collection:collection-ktx` | `1.6.0` | adopter parity |
 | `androidx.core:core-ktx` | `1.18.0` | `MainActivity.kt`, `ui/common/TitleBar.kt` (`statusBars`) |
 | `androidx.core:core-splashscreen` | `1.2.0` | `MainActivity.kt` + `res/values/themes.xml` |
+| `androidx.core:core-google-shortcuts` | `1.2.0-alpha01` | `platform/MobileCodeShortcut.kt` — publishes the Mobile Code dynamic shortcut via `ShortcutManagerCompat.pushDynamicShortcut` |
+| `androidx.core:core-performance` | `1.0.0` | `platform/PerformanceProbe.kt` — reads `DefaultDevicePerformance.mediaPerformanceClass` at startup |
+| `androidx.core:core-role` | `1.1.0` | `platform/RoleSnapshot.kt` — wraps `RoleManager` checks behind `RoleManagerCompat` constants |
+| `androidx.core:core-remoteviews` | `1.1.0` | Glance widget renders into `RemoteViews` under the hood — this is the matching Jetpack runtime |
+| `androidx.glance:glance-appwidget` + `glance-material3` | `1.2.0` | `widget/RewardsWidget.kt` + `widget/RewardsWidgetReceiver.kt` — Glance home-screen widget that surfaces the loyalty balance |
+| `androidx.security:security-state` | `1.1.0-beta01` | `platform/SecurityStateLogger.kt` — surfaces the device's Security Patch Level on launch |
 | `androidx.navigation:navigation-compose` | `2.9.8` | `navigation/AppNavGraph.kt` |
 | `androidx.lifecycle:lifecycle-viewmodel-compose` | `2.10.0` | `MainActivity.kt` |
 | `androidx.lifecycle:lifecycle-runtime-compose` | `2.10.0` | `collectAsStateWithLifecycle` in every screen view-model binding |
 | `androidx.activity:activity-compose` | `1.13.0` | `LocalActivity` in `LoginScreen.kt` / `RegisterScreen.kt` |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | `1.11.0` | `AuthViewModel.viewModelScope` |
 
+## Compose Stability Analyzer
+
+| Where | Version | Source |
+|---|---|---|
+| Gradle plugin `com.github.skydoves.compose.stability.analyzer` | `0.7.4` | root `build.gradle.kts`, `app/build.gradle.kts` |
+| Runtime annotations (`@TraceRecomposition`, `@IgnoreStabilityReport`) | `0.7.4` | every stateful screen entry point (`HomeScreen`, `MenuScreen`, `RewardsScreen`, `MobileCodeScreen`, `LoginScreen`, `RegisterScreen`, `MainScaffold`, `ProfileDrawerContent`) |
+| Baseline output | n/a | `app/stability/` (created by `:app:stabilityDump`) |
+
+CI / IDE tasks:
+
+- `./gradlew :app:debugStabilityDump` — write the current stability snapshot to `app/stability/`.
+- `./gradlew :app:debugStabilityCheck` — fail the build if a parameter regresses from stable / immutable to unstable.
+
+`stabilityValidation { failOnStabilityChange.set(true) }` in `app/build.gradle.kts` is what wires the check into the regular build pipeline.
+
 ## Composable showcase map
 
-| Composable | What it demos |
+| Composable | What it demos | `@Preview` |
+|---|---|---|
+| `UmainBottomTabBar` | Spring-animated selection (Compose ↔ `dynamicanimation`) + navigation-bar inset handling | 2 |
+| `UmainTitleBar` | Edge-to-edge status bar inset handling via `WindowInsets.statusBars` | 1 |
+| `PrimaryButton` / `SecondaryButton` | Brand button tokens | 3 |
+| `UmainEmptyState` | Hero + headline + dual CTAs | 2 |
+| `ProfileDrawerContent` | `ModalNavigationDrawer` ↔ `androidx.drawerlayout` parity | 2 |
+| `HomeScreenContent` | For-You feed cards | 2 |
+| `MenuScreenContent` | FTU empty state ↔ catalog grid swap (the exact frame in Figma) | 2 |
+| `CategoryChips` / `MenuItemGrid` | Catalog substructure | 2 |
+| `RewardsScreenContent` | Spring-driven tier progress + redemption groupings | 2 |
+| `MobileCodeScreenContent` | Looping `rememberInfiniteTransition` highlight | 1 |
+| `LoginScreenContent` | Credential Manager → Biometric chain (preview drives idle / error / loading) | 3 |
+| `RegisterScreenContent` | `CreatePasswordRequest` round-trip (preview drives idle / error) | 2 |
+
+Every "Content" composable is the **stateless** sibling that previews target.
+The matching `XxxScreen` composable is the **stateful** entry point —
+annotated with `@TraceRecomposition` — that wires up `UserRepository` /
+`AuthViewModel`.
+
+## Platform-level integrations added in this wave
+
+| Concern | Source |
 |---|---|
-| `UmainBottomTabBar` | Spring-animated selection (Compose ↔ `dynamicanimation`) + navigation-bar inset handling for edge-to-edge windows |
-| `UmainTitleBar` | Edge-to-edge status bar inset handling via `WindowInsets.statusBars` |
-| `ProfileDrawerContent` | `ModalNavigationDrawer` ↔ `androidx.drawerlayout` parity |
-| `MobileCodeScreen` | Looping `rememberInfiniteTransition` highlight |
-| `RewardsScreen` | Spring-driven progress bar mirrors `DynamicAnimation.SpringAnimation` |
-| `LoginScreen` | Credential Manager → Biometric chain |
-| `RegisterScreen` | `CreatePasswordRequest` round-trip |
-| `MenuScreen` | FTU empty state ↔ catalog grid swap (the exact frame in Figma) |
+| Dynamic shortcut surfaced to Google Search | `platform/MobileCodeShortcut.kt` |
+| Device performance class probe | `platform/PerformanceProbe.kt` |
+| Default-role inspection helper | `platform/RoleSnapshot.kt` |
+| Security Patch Level logging | `platform/SecurityStateLogger.kt` |
+| Glance home-screen widget | `widget/RewardsWidget.kt`, `widget/RewardsWidgetReceiver.kt`, `res/xml/rewards_widget_info.xml`, manifest receiver |
 
-## Notes on libraries not directly used
+## Libraries deliberately not pulled
 
-The brief mentions Glance, Wear, Car App, Remote Compose, and Core Google
-Shortcuts. They are intentionally **not** added to the `app` module because
-each one requires a different target (Wear / Car), a separate widget host
-configuration (Glance) or runtime support that is still in alpha
-(Remote Compose). Wiring any of them up is a drop-in change once the
-project gains a dedicated module.
+| Library | Reason |
+|---|---|
+| `androidx.glance:glance-wear` | Needs a Wear OS target — separate sourceset / module. |
+| `androidx.car.app:app` | Needs an automotive feature manifest + a `CarAppService`; warrants a dedicated `:auto` module. |
+| `androidx.compose.remote:*` | Still alpha; runtime support and tooling are patchy. |
+| `core-animation` | The screens already use Compose's `animate*AsState`, `rememberInfiniteTransition` and `spring()`. Pulling `core-animation` would duplicate the surface without a feature to drive it. |
+
+Add any of them later by following the same pattern as the Glance receiver
+in `widget/`.
 
 ## Speedee font note
 

@@ -55,8 +55,34 @@ provider, then return to the login screen and tap **Sign in**.
 | `androidx.collection:collection-ktx`             | `1.6.0`          |
 | `androidx.core:core-ktx`                         | `1.18.0`         |
 | `androidx.core:core-splashscreen`                | `1.2.0`          |
+| `androidx.core:core-google-shortcuts`            | `1.2.0-alpha01`  |
+| `androidx.core:core-performance`                 | `1.0.0`          |
+| `androidx.core:core-role`                        | `1.1.0`          |
+| `androidx.core:core-remoteviews`                 | `1.1.0`          |
+| `androidx.glance:glance-appwidget` + `glance-material3` | `1.2.0`    |
+| `androidx.security:security-state`               | `1.1.0-beta01`   |
+| `androidx.compose.material3.adaptive:adaptive` + `adaptive-layout` | `1.3.0-beta01` |
+| `androidx.compose.material3:material3-adaptive-navigation-suite` | (BOM-managed) |
 | `androidx.navigation:navigation-compose`         | `2.9.8`          |
 | `androidx.lifecycle:lifecycle-runtime-compose`   | `2.10.0`         |
 | `androidx.lifecycle:lifecycle-viewmodel-compose` | `2.10.0`         |
 | `androidx.activity:activity-compose`             | `1.13.0`         |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | `1.11.0`       |
+| `com.github.skydoves:compose-stability-runtime`  | `0.7.4`          |
+
+## Compose stability analyzer
+
+The Skydoves [`compose-stability-analyzer`](https://github.com/skydoves/compose-stability-analyzer)
+Gradle plugin is wired up against every screen. Every stateful composable
+(`HomeScreen`, `MenuScreen`, `RewardsScreen`, `MobileCodeScreen`,
+`LoginScreen`, `RegisterScreen`, `MainScaffold`, `ProfileDrawerContent`) is
+annotated with `@TraceRecomposition`, and `failOnStabilityChange.set(true)`
+in `app/build.gradle.kts` makes a regression in a parameter's stability
+class fail the build.
+
+Useful tasks:
+
+```bash
+./gradlew :app:debugStabilityDump   # write the baseline snapshot
+./gradlew :app:debugStabilityCheck  # validate against it
+```
