@@ -14,6 +14,7 @@ import com.umain.io2026.navigation.AppNavGraph
 import com.umain.io2026.platform.MobileCodeShortcut
 import com.umain.io2026.platform.PerformanceProbe
 import com.umain.io2026.platform.SecurityStateLogger
+import com.umain.io2026.platform.UmainNotifications
 import com.umain.io2026.ui.theme.UmainIO2026Theme
 
 /**
@@ -46,6 +47,7 @@ class MainActivity : FragmentActivity() {
         MobileCodeShortcut.register(applicationContext)
         PerformanceProbe.log(applicationContext)
         SecurityStateLogger.log(applicationContext)
+        UmainNotifications.ensureChannel(applicationContext)
 
         setContent {
             UmainIO2026Theme {
