@@ -32,6 +32,7 @@ import com.umain.io2026.data.UserRepository
 import com.umain.io2026.data.model.Reward
 import com.umain.io2026.data.model.RewardTier
 import com.umain.io2026.platform.UmainNotifications
+import com.umain.io2026.platform.rememberNotificationPermissionRequest
 import com.umain.io2026.ui.common.PrimaryButton
 import com.umain.io2026.ui.common.SecondaryButton
 import com.umain.io2026.ui.theme.UmainColors
@@ -51,9 +52,13 @@ fun RewardsScreen(modifier: Modifier = Modifier) {
     val user by UserRepository.currentUser.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val points = user?.loyaltyPoints ?: 0
-    RewardsScreenContent(
-        points = points,
-        onNotifyProgress = {
+
+    // `postRewardsProgress` silently no-ops without POST_NOTIFICATIONS on
+    // API 33+, which is why the CTA used to look broken on first launch.
+    // Wrap the post in the runtime-permission gate so the system dialog is
+    // shown the first time and subsequent taps go straight through.
+    val onNotifyProgress = rememberNotificationPermissionRequest(
+        onGranted = {
             val nextTier = RewardTier.values().firstOrNull { it.threshold > points }
             val tier = nextTier?.name ?: "Top tier"
             val max = nextTier?.threshold ?: points
@@ -64,6 +69,11 @@ fun RewardsScreen(modifier: Modifier = Modifier) {
                 tierLabel = tier,
             )
         },
+    )
+
+    RewardsScreenContent(
+        points = points,
+        onNotifyProgress = onNotifyProgress,
         modifier = modifier,
     )
 }
