@@ -49,6 +49,7 @@ collection = "1.6.0"
 glance = "1.2.0-rc01"
 securityState = "1.1.0-beta01"
 window = "1.5.0-rc01"
+carApp = "1.7.0"
 
 # Coroutines
 coroutines = "1.11.0"
@@ -103,6 +104,9 @@ androidx-glance-appwidget-preview = { group = "androidx.glance", name = "glance-
 # Jetpack WindowManager — folding posture / window-info on foldables
 androidx-window = { group = "androidx.window", name = "window", version.ref = "window" }
 androidx-window-core = { group = "androidx.window", name = "window-core", version.ref = "window" }
+
+# Car App — Android Auto / Automotive OS template host
+androidx-car-app = { group = "androidx.car.app", name = "app", version.ref = "carApp" }
 
 # Auth + Security
 androidx-biometric = { group = "androidx.biometric", name = "biometric-ktx", version.ref = "biometric" }

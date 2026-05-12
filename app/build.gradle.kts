@@ -135,6 +135,10 @@ dependencies {
     implementation(libs.androidx.window)
     implementation(libs.androidx.window.core)
 
+    // Car App — template host SDK used by the Android Auto / Automotive
+    // OS surface declared in the manifest under .platform.MobileCodeCarService.
+    implementation(libs.androidx.car.app)
+
     // Auth: Credential Manager + Biometrics + Security state
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.credentials)
@@ -146,6 +150,12 @@ dependencies {
     implementation(libs.androidx.dynamicanimation)
     implementation(libs.androidx.coordinatorlayout)
     implementation(libs.androidx.concurrent.futures)
+    // androidx.concurrent compiles against `com.google.common.util.concurrent.ListenableFuture`
+    // but doesn't bundle Guava. The matching `concurrent-futures-ktx`
+    // artifact pulls Guava in transitively only when the consumer also
+    // depends on it explicitly, so we add the Android-flavoured Guava
+    // artifact here. ListenableFuture is its only entry point we use.
+    implementation("com.google.guava:guava:33.4.0-android")
 
     // Compose Stability Analyzer runtime
     implementation(libs.skydoves.compose.stability.runtime)
