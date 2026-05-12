@@ -130,6 +130,10 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
 
+    // Jetpack WindowManager — posture / fold-state aware adjustments.
+    implementation(libs.androidx.window)
+    implementation(libs.androidx.window.core)
+
     // Auth: Credential Manager + Biometrics + Security state
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.credentials)
@@ -153,4 +157,11 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+    // Glance @Preview support — wires `androidx.glance.preview.Preview`
+    // into Android Studio's preview pane and provides the AppWidget host
+    // surface for the preview to render against. Debug-only so the
+    // release APK doesn't grow.
+    debugImplementation(libs.androidx.glance.preview)
+    debugImplementation(libs.androidx.glance.appwidget.preview)
 }
