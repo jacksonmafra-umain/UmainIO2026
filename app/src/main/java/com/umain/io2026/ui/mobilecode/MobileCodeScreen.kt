@@ -8,6 +8,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,6 +84,11 @@ fun MobileCodeScreenContent(
                 .fillMaxSize()
                 .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
                 .background(UmainColors.SurfaceMainLayer)
+                // QR canvas alone is ~280dp tall — together with the title,
+                // body, id and share button the screen overflows the
+                // available height in landscape. Scrolling lets the user
+                // reach the share button regardless of orientation.
+                .verticalScroll(rememberScrollState())
                 .padding(UmainDimens.M),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
@@ -104,6 +111,7 @@ fun MobileCodeScreenContent(
                 color = UmainColors.TextMediumEmphasis,
             )
             SecondaryButton(label = "Share my code", onClick = onShare)
+            Spacer(modifier = Modifier.height(UmainDimens.L))
         }
     }
 }
