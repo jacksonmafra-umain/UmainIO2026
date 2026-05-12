@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand palette mirrored from the Figma file. Kept in XML so the
+         splash screen theme and AppCompat widgets can reference them. -->
+    <color name="brand_gold">#FFBC0D</color>
+    <color name="brand_dark">#292929</color>
+    <color name="brand_red">#DB0007</color>
+    <color name="surface_bottom">#F1F1F1</color>
+    <color name="surface_main">#FFFFFF</color>
+    <color name="text_high_emphasis">#292929</color>
+    <color name="text_medium_emphasis">#606060</color>
+</resources>

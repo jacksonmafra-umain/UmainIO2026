@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+        Base app theme.
+
+        Compose paints every pixel in the activity; the XML theme only needs to:
+         - configure transparent system bars so edge-to-edge works.
+         - declare a parent compatible with `BiometricPrompt` (any `Theme.AppCompat`
+           variant is fine, but the stock `Theme.Material.Light.NoActionBar`
+           keeps the dependency surface minimal).
+    -->
+    <style name="Theme.UmainIO2026" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <!--
+        Splash theme: gold background + dark logo, swapped to
+        `Theme.UmainIO2026` when the Compose UI is ready.
+    -->
+    <style name="Theme.UmainIO2026.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand_gold</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="postSplashScreenTheme">@style/Theme.UmainIO2026</item>
+    </style>
+</resources>
