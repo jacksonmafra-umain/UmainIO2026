@@ -1,5 +1,7 @@
 package com.umain.io2026.data
 
+import androidx.collection.MutableScatterMap
+import androidx.collection.ScatterMap
 import androidx.compose.ui.graphics.Color
 import com.umain.io2026.data.model.MenuCategory
 import com.umain.io2026.data.model.MenuItem
@@ -138,6 +140,47 @@ object FakeMenuRepository {
             ),
         )
 
+    /**
+     * Pre-grouped lookup table built once at object initialisation.
+     *
+     * Uses [androidx.collection.ScatterMap] from `androidx.collection:collection-ktx:1.6.0`
+     * — a hash map that stores keys and values in parallel object arrays
+     * instead of nesting Entry objects, so iteration is allocation-free and
+     * the per-entry overhead drops vs. the stdlib `HashMap`. The map is
+     * built into a `Mutable*` variant and then exposed read-only.
+     */
+    private val itemsByCategory: ScatterMap<String, List<MenuItem>> = run {
+        val mutable = MutableScatterMap<String, List<MenuItem>>(initialCapacity = categories.size)
+        categories.forEach { category ->
+            mutable[category.id] = items.filter { it.categoryId == category.id }
+        }
+        mutable.asScatterMap()
+    }
+
+    /**
+     * Indexed lookup of a single item by id — surface needed by the future
+     * Mobile Code deep-link, the Glance widget refresh action and the Live
+     * Update tracker. O(1) instead of [items].first { it.id == … }'s O(n).
+     */
+    private val itemById: ScatterMap<String, MenuItem> = run {
+        val mutable = MutableScatterMap<String, MenuItem>(initialCapacity = items.size)
+        items.forEach { mutable[it.id] = it }
+        mutable.asScatterMap()
+    }
+
     /** Returns items belonging to the given category, or the full list when null. */
-    fun forCategory(categoryId: String?): List<MenuItem> = if (categoryId == null) items else items.filter { it.categoryId == categoryId }
+    fun forCategory(categoryId: String?): List<MenuItem> =
+        if (categoryId == null) items else itemsByCategory[categoryId].orEmpty()
+
+    /** O(1) item lookup by id, or `null` if the id is not in the catalogue. */
+    fun findById(itemId: String): MenuItem? = itemById[itemId]
 }
+
+/**
+ * Convert a [MutableScatterMap] into a read-only view. The androidx.collection
+ * library doesn't ship a built-in immutable wrapper at 1.6.0 (the API surface
+ * stops at the `Mutable` / read-only split exposed by the `Scatter*` types
+ * themselves) so this small adapter does the cast for us. Used inside
+ * [FakeMenuRepository].
+ */
+private fun <K, V> MutableScatterMap<K, V>.asScatterMap(): ScatterMap<K, V> = this
