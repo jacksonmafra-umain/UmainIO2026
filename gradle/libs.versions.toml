@@ -1,17 +1,16 @@
 [versions]
 # Build system
 #
-# AGP 9.2.1 + Kotlin 2.3.21 ship matching stdlib coordinates, so the buildscript
-# classpath resolves cleanly against Gradle 9.4.1's embedded Kotlin. Older
-# 9.2.0-alpha builds collided with Gradle's strict `kotlin-stdlib:2.3.0` pin —
-# fixed in this stable line.
-agp = "9.2.1"
+# AGP 9.3.0-alpha04 is the first line that has been tested against Android 17
+# (API 37 / compileSdk 37.1). It pairs with Gradle 9.5.0 (see
+# `gradle/wrapper/gradle-wrapper.properties`) and Kotlin 2.3.21.
+agp = "9.3.0-alpha04"
 kotlin = "2.3.21"
 
 # App SDK / version metadata (consumed by app/build.gradle.kts)
-appCompileSdk = "36"
+appCompileSdk = "37"
 appMinSdk = "33"
-appTargetSdk = "36"
+appTargetSdk = "37"
 appVersionCode = "1"
 appVersionName = "1.0"
 jvmTarget = "21"
