@@ -39,6 +39,22 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--
+            Rewards quick-glance widget. The receiver is a Glance receiver that
+            translates the Compose hierarchy into RemoteViews under the hood
+            (the same surface that `androidx.core:core-remoteviews` operates on).
+        -->
+        <receiver
+            android:name=".widget.RewardsWidgetReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/rewards_widget_info" />
+        </receiver>
     </application>
 
 </manifest>
