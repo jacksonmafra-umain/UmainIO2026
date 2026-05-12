@@ -14,7 +14,10 @@ import com.umain.io2026.R
 enum class TopLevelDestination(
     val route: String,
     val label: String,
-    @DrawableRes val iconRes: Int,
+    // Kotlin 2.3 warns when an annotation lands on the constructor parameter
+    // only — `@param:DrawableRes` keeps the current behaviour explicit and
+    // silences the migration warning ahead of the 2.4 default change.
+    @param:DrawableRes val iconRes: Int,
 ) {
     ForYou(route = "for_you", label = "For You", iconRes = R.drawable.ic_arches),
     Menu(route = "menu", label = "Menu", iconRes = R.drawable.ic_fries),
