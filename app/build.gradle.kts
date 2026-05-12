@@ -1,14 +1,14 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.stability.analyzer)
 }
 
 android {
     namespace = "com.umain.io2026"
 
-    // AGP 9.1.0-alpha08 supports the structured `compileSdk` block with API 36
-    // plus the minor-extension opt-in. API 37 (Android 17 baseline) requires
-    // AGP 9.2.x, which the project cannot adopt yet — see `gradle/libs.versions.toml`.
+    // Android 17 baseline (API 36 minor 1 today; bump to release(37) once the
+    // platform JAR is installed locally).
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -47,10 +47,31 @@ android {
     }
 }
 
+// Skydoves Compose Stability Analyzer — emit a `stability/` baseline next to
+// the module so CI can fail the build when a Composable parameter regresses
+// from stable / immutable to unstable. The runtime dependency carries the
+// `@TraceRecomposition` and `@IgnoreStabilityReport` annotations used by the
+// IDE plugin and by lint.
+composeStabilityAnalyzer {
+    stabilityValidation {
+        enabled.set(true)
+        outputDir.set(layout.projectDirectory.dir("stability"))
+        includeTests.set(false)
+        failOnStabilityChange.set(true)
+        stabilityConfigurationFiles.add(
+            rootProject.layout.projectDirectory.file("stability_config.conf")
+        )
+    }
+}
+
 dependencies {
     // Core
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.core.google.shortcuts)
+    implementation(libs.androidx.core.performance)
+    implementation(libs.androidx.core.role)
+    implementation(libs.androidx.core.remoteviews)
     implementation(libs.androidx.collection)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -68,18 +89,30 @@ dependencies {
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.material)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material3.adaptive)
+    implementation(libs.androidx.compose.material3.adaptive.layout)
+    implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
     implementation(libs.androidx.compose.material.icons.extended)
 
-    // Auth: Credential Manager + Biometrics
+    // Glance — single-pane AppWidget host. Pulls in `core-remoteviews` for the
+    // RemoteViews translation that AppWidget surfaces still require.
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.material3)
+
+    // Auth: Credential Manager + Biometrics + Security state
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.androidx.security.state)
 
     // View-system + concurrency showcase libraries
     implementation(libs.androidx.drawerlayout)
     implementation(libs.androidx.dynamicanimation)
     implementation(libs.androidx.coordinatorlayout)
     implementation(libs.androidx.concurrent.futures)
+
+    // Compose Stability Analyzer runtime
+    implementation(libs.skydoves.compose.stability.runtime)
 
     // Testing
     testImplementation(libs.junit)
