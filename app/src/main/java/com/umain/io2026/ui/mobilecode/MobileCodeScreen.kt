@@ -29,11 +29,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.skydoves.compose.stability.runtime.TraceRecomposition
 import com.umain.io2026.data.UserRepository
+import com.umain.io2026.platform.ShareCenter
+import com.umain.io2026.ui.common.SecondaryButton
 import com.umain.io2026.ui.theme.UmainColors
 import com.umain.io2026.ui.theme.UmainDimens
 import com.umain.io2026.ui.theme.UmainIO2026Theme
@@ -53,7 +56,13 @@ import kotlin.math.absoluteValue
 @TraceRecomposition(tag = "MobileCodeScreen")
 fun MobileCodeScreen(modifier: Modifier = Modifier) {
     val user by UserRepository.currentUser.collectAsStateWithLifecycle()
-    MobileCodeScreenContent(identifier = user?.id ?: "guest", modifier = modifier)
+    val context = LocalContext.current
+    val identifier = user?.id ?: "guest"
+    MobileCodeScreenContent(
+        identifier = identifier,
+        modifier = modifier,
+        onShare = { ShareCenter.shareMobileCode(context, identifier) },
+    )
 }
 
 /** Stateless body of the mobile-code tab. */
@@ -61,6 +70,7 @@ fun MobileCodeScreen(modifier: Modifier = Modifier) {
 fun MobileCodeScreenContent(
     identifier: String,
     modifier: Modifier = Modifier,
+    onShare: () -> Unit = {},
 ) {
     Box(
         modifier = modifier
@@ -93,6 +103,7 @@ fun MobileCodeScreenContent(
                 style = MaterialTheme.typography.titleMedium,
                 color = UmainColors.TextMediumEmphasis,
             )
+            SecondaryButton(label = "Share my code", onClick = onShare)
         }
     }
 }
