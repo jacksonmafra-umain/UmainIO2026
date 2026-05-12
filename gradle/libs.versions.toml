@@ -7,8 +7,13 @@
 agp = "9.3.0-alpha04"
 kotlin = "2.3.21"
 
-# App SDK / version metadata (consumed by app/build.gradle.kts)
+# App SDK / version metadata (consumed by app/build.gradle.kts).
+# `appCompileSdk` + `appCompileSdkMinor` together select the platform image
+# resolved on disk — e.g. 37 + 0 maps to `platforms;android-37.0`. Bump
+# `appCompileSdkMinor` to 1 only once a `platforms;android-37.1` image is
+# published in the SDK manager (still pending as of this commit).
 appCompileSdk = "37"
+appCompileSdkMinor = "0"
 appMinSdk = "33"
 appTargetSdk = "37"
 appVersionCode = "1"

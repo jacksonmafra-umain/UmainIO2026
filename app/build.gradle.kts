@@ -9,6 +9,7 @@ plugins {
 // All SDK / version / JVM-target numbers live in `gradle/libs.versions.toml`
 // so every module reads them from the same source of truth.
 val appCompileSdk = libs.versions.appCompileSdk.get().toInt()
+val appCompileSdkMinor = libs.versions.appCompileSdkMinor.get().toInt()
 val appMinSdk = libs.versions.appMinSdk.get().toInt()
 val appTargetSdk = libs.versions.appTargetSdk.get().toInt()
 val appVersionCode = libs.versions.appVersionCode.get().toInt()
@@ -18,11 +19,13 @@ val jvmTarget = JavaVersion.toVersion(libs.versions.jvmTarget.get())
 android {
     namespace = "com.umain.io2026"
 
-    // Android 17 baseline (API 36 minor 1 today; bump appCompileSdk in the
-    // version catalog once the API 37 platform JAR is installed locally).
+    // Android 17 baseline. `release(37) { minorApiLevel = 0 }` resolves the
+    // `platforms;android-37.0` image locally; the `.1` minor extension is not
+    // yet published in the SDK manager. Both numbers live in
+    // `gradle/libs.versions.toml` so the bump is a one-line edit.
     compileSdk {
         version = release(appCompileSdk) {
-            minorApiLevel = 1
+            minorApiLevel = appCompileSdkMinor
         }
     }
 
