@@ -26,10 +26,18 @@ sealed interface FoldingPosture {
     /** No active fold — flat phone or expanded foldable. */
     data object Flat : FoldingPosture
 
-    /** Hinge runs horizontally — "book" / tabletop mode. */
+    /**
+     * Hinge runs vertically. The device is held like an open book with two
+     * pages side-by-side — the canonical posture for a left-rail / right-content
+     * split layout.
+     */
     data object Book : FoldingPosture
 
-    /** Hinge runs vertically — laptop / tent mode. */
+    /**
+     * Hinge runs horizontally. Half of the screen is upright like a laptop
+     * lid and the other half is flat on a surface — content above the hinge
+     * stays primary, content below becomes secondary / control surface.
+     */
     data object Tabletop : FoldingPosture
 }
 
@@ -48,8 +56,8 @@ private fun foldingPostureFlow(activity: Activity): Flow<FoldingPosture> =
             val fold = info.displayFeatures.firstOrNull { it is FoldingFeature } as? FoldingFeature
                 ?: return@map FoldingPosture.Flat
             when (fold.orientation) {
-                FoldingFeature.Orientation.HORIZONTAL -> FoldingPosture.Book
-                FoldingFeature.Orientation.VERTICAL -> FoldingPosture.Tabletop
+                FoldingFeature.Orientation.VERTICAL -> FoldingPosture.Book
+                FoldingFeature.Orientation.HORIZONTAL -> FoldingPosture.Tabletop
                 else -> FoldingPosture.Flat
             }
         }
