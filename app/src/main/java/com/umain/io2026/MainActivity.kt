@@ -1,6 +1,10 @@
 package com.umain.io2026
 
+import android.animation.ObjectAnimator
 import android.os.Bundle
+import android.view.View
+import android.view.animation.OvershootInterpolator
+import androidx.core.animation.addListener
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -32,7 +36,29 @@ class MainActivity : FragmentActivity() {
         // `installSplashScreen` must be called before `super.onCreate` so the
         // SplashScreen API can swap in the themed splash drawable before
         // anything else draws.
-        installSplashScreen()
+        val splash = installSplashScreen()
+        // Animate the launcher icon out instead of having it pop. Scale up
+        // with an overshoot bounce and fade to clear, then dispatch remove
+        // so the Compose surface takes over without a one-frame flash.
+        splash.setOnExitAnimationListener { provider ->
+            val view = provider.iconView
+            val scale = ObjectAnimator.ofFloat(view, View.SCALE_X, 1f, 1.25f, 0f).apply {
+                duration = 350L
+                interpolator = OvershootInterpolator()
+            }
+            val scaleY = ObjectAnimator.ofFloat(view, View.SCALE_Y, 1f, 1.25f, 0f).apply {
+                duration = 350L
+                interpolator = OvershootInterpolator()
+            }
+            val alpha = ObjectAnimator.ofFloat(view, View.ALPHA, 1f, 0f).apply {
+                duration = 200L
+                startDelay = 150L
+            }
+            scale.start(); scaleY.start(); alpha.start()
+            alpha.addListener(
+                onEnd = { provider.remove() },
+            )
+        }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
