@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -120,14 +122,20 @@ fun MenuScreenContent(
             Spacer(modifier = Modifier.height(UmainDimens.DeviceTopGutter))
 
             if (!locationEnabled) {
-                UmainEmptyState(
-                    illustrationRes = R.drawable.illustration_big_mac,
-                    title = "Start your order",
-                    body = "Select a restaurant or delivery address to get started. " +
-                        "Turn on location to find the nearest one.",
-                    primaryAction = ButtonSpec(label = "Start order", onClick = onEnableLocation),
-                    secondaryAction = ButtonSpec(label = "Enable location services", onClick = onEnableLocation),
-                )
+                // The FTU empty state (illustration + title + body + two
+                // CTAs) overflows the available height in landscape. Wrap
+                // it in its own scrollable column so every CTA stays
+                // reachable; the catalog branch below keeps weight(1f).
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    UmainEmptyState(
+                        illustrationRes = R.drawable.illustration_big_mac,
+                        title = "Start your order",
+                        body = "Select a restaurant or delivery address to get started. " +
+                            "Turn on location to find the nearest one.",
+                        primaryAction = ButtonSpec(label = "Start order", onClick = onEnableLocation),
+                        secondaryAction = ButtonSpec(label = "Enable location services", onClick = onEnableLocation),
+                    )
+                }
             } else {
                 MenuCatalog(
                     modifier = Modifier
