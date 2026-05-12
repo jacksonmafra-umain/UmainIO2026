@@ -1,0 +1,49 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- Top bun -->
+    <path
+        android:pathData="M30,80 C30,55 60,32 100,32 C140,32 170,55 170,80 L170,86 L30,86 Z"
+        android:fillColor="#EDC8A3" />
+    <!-- Sesame seeds -->
+    <path android:pathData="M70,60 a2,3 0 1,0 0.1,0 Z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M90,50 a2,3 0 1,0 0.1,0 Z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M110,55 a2,3 0 1,0 0.1,0 Z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M130,62 a2,3 0 1,0 0.1,0 Z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M80,72 a2,3 0 1,0 0.1,0 Z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M120,72 a2,3 0 1,0 0.1,0 Z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M100,70 a2,3 0 1,0 0.1,0 Z" android:fillColor="#FFFFFF" />
+
+    <!-- Top meat patty -->
+    <path
+        android:pathData="M26,86 L174,86 L174,100 L26,100 Z"
+        android:fillColor="#73371F" />
+
+    <!-- Cheese (yellow drips) -->
+    <path
+        android:pathData="M22,100 L178,100 L178,108 C166,108 162,114 156,114 C150,114 146,108 138,108 C130,108 126,114 120,114 C114,114 110,108 102,108 C94,108 90,114 84,114 C78,114 74,108 66,108 C58,108 54,114 48,114 C42,114 38,108 22,108 Z"
+        android:fillColor="#FFBC0D" />
+
+    <!-- Middle bun -->
+    <path
+        android:pathData="M30,114 L170,114 L170,124 L30,124 Z"
+        android:fillColor="#EDC8A3" />
+
+    <!-- Lettuce -->
+    <path
+        android:pathData="M22,124 L178,124 L178,134 C170,134 168,140 158,140 C148,140 146,134 136,134 C126,134 124,140 114,140 C104,140 102,134 92,134 C82,134 80,140 70,140 C60,140 58,134 48,134 C40,134 38,140 22,140 Z"
+        android:fillColor="#9CC93A" />
+
+    <!-- Bottom meat patty -->
+    <path
+        android:pathData="M26,140 L174,140 L174,154 L26,154 Z"
+        android:fillColor="#73371F" />
+
+    <!-- Bottom bun -->
+    <path
+        android:pathData="M30,154 L170,154 C170,164 156,170 100,170 C44,170 30,164 30,154 Z"
+        android:fillColor="#EC9D47" />
+</vector>

@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="28"
+    android:viewportHeight="28">
+    <!-- Outer circle (loyalty coin) -->
+    <path
+        android:pathData="M14,3 C20.075,3 25,7.925 25,14 C25,20.075 20.075,25 14,25 C7.925,25 3,20.075 3,14 C3,7.925 7.925,3 14,3 Z"
+        android:strokeWidth="2.4"
+        android:strokeColor="#292929"
+        android:fillColor="#00000000" />
+    <!-- Inner small arches -->
+    <path
+        android:pathData="M9,17 C9,13.5 10.5,11 12,11 C12.9,11 13.4,11.8 14,13 C14.6,11.8 15.1,11 16,11 C17.5,11 19,13.5 19,17"
+        android:strokeWidth="2"
+        android:strokeColor="#292929"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+    <!-- Base bar -->
+    <path
+        android:pathData="M8.6,20 L19.4,20 L19.4,21.3 L8.6,21.3 Z"
+        android:fillColor="#292929" />
+</vector>

@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="28dp"
+    android:viewportWidth="32"
+    android:viewportHeight="28">
+    <!-- Fries box -->
+    <path
+        android:pathData="M7,12 L25,12 L23,26 L9,26 Z"
+        android:fillColor="#DB0007" />
+    <!-- White stripe -->
+    <path
+        android:pathData="M7,12 L25,12 L24.5,16 L7.5,16 Z"
+        android:fillColor="#FFFFFF" />
+    <!-- Fries sticks -->
+    <path
+        android:pathData="M10,2 L12,2 L12,12 L10,12 Z"
+        android:fillColor="#FFBC0D" />
+    <path
+        android:pathData="M14,1 L16,1 L16,12 L14,12 Z"
+        android:fillColor="#FFBC0D" />
+    <path
+        android:pathData="M18,3 L20,3 L20,12 L18,12 Z"
+        android:fillColor="#FFBC0D" />
+    <path
+        android:pathData="M22,4 L24,4 L24,12 L22,12 Z"
+        android:fillColor="#FFBC0D" />
+</vector>
