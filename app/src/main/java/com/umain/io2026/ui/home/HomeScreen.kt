@@ -5,10 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -96,42 +94,38 @@ fun HomeScreenContent(
                 .fillMaxSize()
                 .background(UmainColors.SurfaceBottomLayer),
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
-                    .background(UmainColors.SurfaceMainLayer),
+        // Greeting + subtitle live inside the LazyColumn so the entire feed
+        // scrolls in landscape; pinning them above used to steal the room
+        // the first card needed, leaving the user stuck on the header.
+        LazyColumn(
+            contentPadding = PaddingValues(
+                horizontal = UmainDimens.M,
+                vertical = UmainDimens.L,
+            ),
+            verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
+                .background(UmainColors.SurfaceMainLayer),
         ) {
-            Spacer(modifier = Modifier.height(UmainDimens.L))
-            Text(
-                text = "Hello, ${displayName ?: "friend"}",
-                style = MaterialTheme.typography.headlineLarge,
-                color = UmainColors.TextHighEmphasis,
-                modifier = Modifier.padding(horizontal = UmainDimens.M),
-            )
-            Text(
-                text = "Here's what's hot in your area today.",
-                style = MaterialTheme.typography.bodyLarge,
-                color = UmainColors.TextMediumEmphasis,
-                modifier = Modifier.padding(horizontal = UmainDimens.M),
-            )
-
-            LazyColumn(
-                contentPadding = PaddingValues(
-                    horizontal = UmainDimens.M,
-                    vertical = UmainDimens.L,
-                ),
-                verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-            ) {
-                item(key = "order-tracker") {
-                    OrderTrackerTile(stage = currentStage, onAdvance = onAdvanceOrderStage)
+            item(key = "greeting") {
+                Column(verticalArrangement = Arrangement.spacedBy(UmainDimens.Xs)) {
+                    Text(
+                        text = "Hello, ${displayName ?: "friend"}",
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = UmainColors.TextHighEmphasis,
+                    )
+                    Text(
+                        text = "Here's what's hot in your area today.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = UmainColors.TextMediumEmphasis,
+                    )
                 }
-                items(cards, key = { it.id }) { card -> ForYouTile(card) }
             }
+            item(key = "order-tracker") {
+                OrderTrackerTile(stage = currentStage, onAdvance = onAdvanceOrderStage)
+            }
+            items(cards, key = { it.id }) { card -> ForYouTile(card) }
         }
     }
 }
