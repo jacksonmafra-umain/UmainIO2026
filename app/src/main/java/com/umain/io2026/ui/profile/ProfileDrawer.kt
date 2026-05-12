@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
@@ -64,11 +67,17 @@ fun ProfileDrawerContent(
         drawerContentColor = UmainColors.TextHighEmphasis,
         modifier = Modifier.fillMaxHeight(),
     ) {
+        // In landscape the drawer height shrinks below the natural height of
+        // the rows, so we need a scroll modifier. Pull the navigation-bar
+        // inset in as well so the last row never hides behind the gesture
+        // bar when the drawer is fully extended.
         Column(
             modifier =
                 Modifier
                     .statusBarsPadding()
+                    .navigationBarsPadding()
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(UmainDimens.L),
             verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
         ) {
