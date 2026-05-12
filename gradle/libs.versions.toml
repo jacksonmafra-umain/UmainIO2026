@@ -50,6 +50,12 @@ glance = "1.2.0-rc01"
 securityState = "1.1.0-beta01"
 window = "1.5.0-rc01"
 carApp = "1.7.0"
+# Compose Remote — alpha. Renders a Compose-shaped document on a remote
+# surface (Wear face, Auto cluster, set-top box). Catalog entry is here
+# so the next consumer can flip the implementation flag in app deps;
+# nothing in the showcase actually attaches the document yet because
+# the API surface is still volatile across alpha releases.
+composeRemote = "1.0.0-alpha04"
 
 # Coroutines
 coroutines = "1.11.0"
@@ -107,6 +113,13 @@ androidx-window-core = { group = "androidx.window", name = "window-core", versio
 
 # Car App — Android Auto / Automotive OS template host
 androidx-car-app = { group = "androidx.car.app", name = "app", version.ref = "carApp" }
+
+# Compose Remote — Compose-shaped document rendering on remote surfaces.
+# Two artifacts: the creation API for emitting documents, and the player
+# for hosting them. Wired in the catalog only — flip on in app/build.gradle.kts
+# once the alpha API surface stabilises.
+androidx-compose-remote-creation = { group = "androidx.compose.remote", name = "remote-creation", version.ref = "composeRemote" }
+androidx-compose-remote-player = { group = "androidx.compose.remote", name = "remote-player", version.ref = "composeRemote" }
 
 # Auth + Security
 androidx-biometric = { group = "androidx.biometric", name = "biometric-ktx", version.ref = "biometric" }
