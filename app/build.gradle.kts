@@ -2,6 +2,16 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
+    // `gradle.properties` sets `android.builtInKotlin=false`, so AGP no longer
+    // auto-applies the Kotlin Android plugin — we have to do it ourselves for
+    // the `kotlin { compilerOptions { ... } }` extension below to resolve.
+    //
+    // The plugin is already on the buildscript classpath (pulled in
+    // transitively by the Compose plugin), so we apply it without a version
+    // qualifier — using the catalog alias here would clash with the
+    // transient unknown-version entry and fail with
+    // "plugin is already on the classpath with an unknown version".
+    id("org.jetbrains.kotlin.android")
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.stability.analyzer)
 }
