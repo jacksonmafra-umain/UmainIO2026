@@ -109,4 +109,20 @@ object UserRepository {
         _currentUser.value = null
         preferences?.edit { clear() }
     }
+
+    /**
+     * Adds [delta] points to the signed-in user and persists the new balance.
+     *
+     * No-op when nobody is signed in. Used by the Glance widget's "Earn +50"
+     * action — exposing it on the repository keeps the side-effect routed
+     * through the same persistence layer the UI reads.
+     */
+    fun addPoints(delta: Int) {
+        val current = _currentUser.value ?: return
+        val updated = current.copy(loyaltyPoints = (current.loyaltyPoints + delta).coerceAtLeast(0))
+        _currentUser.value = updated
+        preferences?.edit {
+            putInt(KEY_LOYALTY_POINTS, updated.loyaltyPoints)
+        }
+    }
 }
