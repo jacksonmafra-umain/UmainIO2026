@@ -17,7 +17,7 @@ object PerformanceProbe {
     private const val TAG = "UmainPerformance"
 
     fun log(context: Context) {
-        val devicePerformance: DevicePerformance = DefaultDevicePerformance(context)
+        val devicePerformance: DevicePerformance = DefaultDevicePerformance()
         Log.i(TAG, "Media performance class: ${devicePerformance.mediaPerformanceClass}")
     }
 }
