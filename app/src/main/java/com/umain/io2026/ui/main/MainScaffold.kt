@@ -11,10 +11,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.rememberDrawerState
-import androidx.window.core.layout.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -24,6 +22,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import com.skydoves.compose.stability.runtime.TraceRecomposition
 import com.umain.io2026.auth.AuthViewModel
@@ -64,8 +63,10 @@ fun MainScaffold(
     val scope = rememberCoroutineScope()
     val user by UserRepository.currentUser.collectAsState()
 
-    val widthClass = currentWindowAdaptiveInfo().windowSizeClass.windowWidthSizeClass
-    val isCompact = widthClass == WindowWidthSizeClass.COMPACT
+    // 600 dp is the Material 3 compact-to-medium width breakpoint. Reading
+    // `screenWidthDp` from `LocalConfiguration` keeps us off the deprecated
+    // `currentWindowAdaptiveInfo` + `WindowWidthSizeClass` surface.
+    val isCompact = LocalConfiguration.current.screenWidthDp < 600
 
     ModalNavigationDrawer(
         drawerState = drawerState,
