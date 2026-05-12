@@ -80,23 +80,18 @@ fun RewardsScreenContent(
             .fillMaxSize()
             .background(UmainColors.SurfaceBottomLayer),
     ) {
-        Column(
+        // Header + CTA + reward rows live inside a single LazyColumn so the
+        // whole page scrolls in landscape (otherwise the points header and
+        // the "Notify me" button stay pinned and steal the room the list
+        // needs to render its first row).
+        RewardsList(
+            points = points,
+            onNotifyProgress = onNotifyProgress,
             modifier = Modifier
                 .fillMaxSize()
                 .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
                 .background(UmainColors.SurfaceMainLayer),
-        ) {
-            Spacer(modifier = Modifier.height(UmainDimens.L))
-            RewardsHeader(points = points, modifier = Modifier.padding(horizontal = UmainDimens.M))
-            Spacer(modifier = Modifier.height(UmainDimens.S))
-            SecondaryButton(
-                label = "Notify me when I level up",
-                onClick = onNotifyProgress,
-                modifier = Modifier.padding(horizontal = UmainDimens.M),
-            )
-            Spacer(modifier = Modifier.height(UmainDimens.M))
-            RewardsList(points = points, modifier = Modifier.weight(1f))
-        }
+        )
     }
 }
 
@@ -151,7 +146,11 @@ private fun RewardsHeader(points: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun RewardsList(points: Int, modifier: Modifier = Modifier) {
+private fun RewardsList(
+    points: Int,
+    onNotifyProgress: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val (redeemable, locked) = FakeRewardsRepository.rewards.partition { it.pointsCost <= points }
 
     LazyColumn(
@@ -162,6 +161,16 @@ private fun RewardsList(points: Int, modifier: Modifier = Modifier) {
         ),
         verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
     ) {
+        item("rewards-header") {
+            Column(verticalArrangement = Arrangement.spacedBy(UmainDimens.S)) {
+                Spacer(modifier = Modifier.height(UmainDimens.S))
+                RewardsHeader(points = points)
+                SecondaryButton(
+                    label = "Notify me when I level up",
+                    onClick = onNotifyProgress,
+                )
+            }
+        }
         if (redeemable.isNotEmpty()) {
             item("redeemable-header") {
                 Text(
