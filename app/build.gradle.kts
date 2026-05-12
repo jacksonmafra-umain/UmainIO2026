@@ -4,23 +4,32 @@ plugins {
     alias(libs.plugins.stability.analyzer)
 }
 
+// All SDK / version / JVM-target numbers live in `gradle/libs.versions.toml`
+// so every module reads them from the same source of truth.
+val appCompileSdk = libs.versions.appCompileSdk.get().toInt()
+val appMinSdk = libs.versions.appMinSdk.get().toInt()
+val appTargetSdk = libs.versions.appTargetSdk.get().toInt()
+val appVersionCode = libs.versions.appVersionCode.get().toInt()
+val appVersionName = libs.versions.appVersionName.get()
+val jvmTarget = JavaVersion.toVersion(libs.versions.jvmTarget.get())
+
 android {
     namespace = "com.umain.io2026"
 
-    // Android 17 baseline (API 36 minor 1 today; bump to release(37) once the
-    // platform JAR is installed locally).
+    // Android 17 baseline (API 36 minor 1 today; bump appCompileSdk in the
+    // version catalog once the API 37 platform JAR is installed locally).
     compileSdk {
-        version = release(36) {
+        version = release(appCompileSdk) {
             minorApiLevel = 1
         }
     }
 
     defaultConfig {
         applicationId = "com.umain.io2026"
-        minSdk = 33
-        targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        minSdk = appMinSdk
+        targetSdk = appTargetSdk
+        versionCode = appVersionCode
+        versionName = appVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -38,8 +47,12 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = jvmTarget
+        targetCompatibility = jvmTarget
+    }
+
+    kotlinOptions {
+        this.jvmTarget = libs.versions.jvmTarget.get()
     }
 
     buildFeatures {
