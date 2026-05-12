@@ -24,7 +24,6 @@ import kotlinx.coroutines.launch
 class AuthViewModel(
     private val credentialAuthClient: CredentialAuthClient,
 ) : ViewModel() {
-
     private val _uiState = MutableStateFlow(AuthUiState())
 
     /** Stream of auth UI states for the login / register screens. */
@@ -43,11 +42,12 @@ class AuthViewModel(
                 is AuthResult.Success -> {
                     if (BiometricAuthenticator.canAuthenticate(activity)) {
                         when (
-                            val bio = BiometricAuthenticator.authenticate(
-                                activity = activity,
-                                title = "Confirm it's you",
-                                subtitle = "Unlock to finish signing in",
-                            )
+                            val bio =
+                                BiometricAuthenticator.authenticate(
+                                    activity = activity,
+                                    title = "Confirm it's you",
+                                    subtitle = "Unlock to finish signing in",
+                                )
                         ) {
                             is AuthResult.Success -> commit(cmResult)
                             is AuthResult.Cancelled -> emit("Biometric prompt cancelled")
@@ -58,15 +58,28 @@ class AuthViewModel(
                         commit(cmResult)
                     }
                 }
-                AuthResult.Cancelled -> emit("Sign-in cancelled")
-                AuthResult.NoCredentialAvailable -> emit("No saved credential — register to continue")
-                is AuthResult.Failure -> emit(cmResult.message)
+
+                AuthResult.Cancelled -> {
+                    emit("Sign-in cancelled")
+                }
+
+                AuthResult.NoCredentialAvailable -> {
+                    emit("No saved credential — register to continue")
+                }
+
+                is AuthResult.Failure -> {
+                    emit(cmResult.message)
+                }
             }
         }
     }
 
     /** Registers a brand-new password credential through Credential Manager. */
-    fun register(activity: FragmentActivity, identifier: String, password: String) {
+    fun register(
+        activity: FragmentActivity,
+        identifier: String,
+        password: String,
+    ) {
         viewModelScope.launch {
             if (identifier.isBlank() || password.length < 8) {
                 emit("Use a valid email and a password of 8+ characters")
@@ -110,7 +123,6 @@ class AuthViewModel(
 
     companion object {
         /** Factory helper used by `viewModel { }` blocks inside Composables. */
-        fun create(context: Context): AuthViewModel =
-            AuthViewModel(CredentialAuthClient(context.applicationContext))
+        fun create(context: Context): AuthViewModel = AuthViewModel(CredentialAuthClient(context.applicationContext))
     }
 }
