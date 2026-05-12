@@ -9,6 +9,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.umain.io2026.auth.AuthViewModel
+import com.umain.io2026.data.UserRepository
 import com.umain.io2026.navigation.AppNavGraph
 import com.umain.io2026.platform.MobileCodeShortcut
 import com.umain.io2026.platform.PerformanceProbe
@@ -33,6 +34,11 @@ class MainActivity : FragmentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        // Hydrate the signed-in user from SharedPreferences before the nav
+        // graph composes, so a previously authenticated user lands on the
+        // main scaffold instead of the login screen.
+        UserRepository.bootstrap(applicationContext)
 
         // Platform hooks — register the Mobile Code shortcut surfaced to
         // Google Search and emit the device performance class + SPL into
