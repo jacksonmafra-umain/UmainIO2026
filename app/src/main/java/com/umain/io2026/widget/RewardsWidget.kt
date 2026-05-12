@@ -1,5 +1,6 @@
 package com.umain.io2026.widget
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
@@ -73,6 +74,7 @@ private val InkLight = Color(0xFFFFFFFF)
  * Body of the rewards widget. Top-level so a Glance `@Preview` can render it
  * inside Android Studio without instantiating a `GlanceAppWidget`.
  */
+@SuppressLint("RestrictedApi")
 @Composable
 internal fun RewardsWidgetBody(user: User?) {
     val unlockedGoldTier = (user?.loyaltyPoints ?: 0) >= 4500
