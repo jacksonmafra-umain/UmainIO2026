@@ -9,9 +9,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +55,9 @@ fun UmainBottomTabBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            // Lift the floating pill above the gesture / 3-button navigation bar
+            // so edge-to-edge windows never paint the system inset over it.
+            .windowInsetsPadding(WindowInsets.navigationBars)
             .padding(
                 horizontal = UmainDimens.DeviceSideGutter,
                 vertical = UmainDimens.DeviceTopGutter,
@@ -93,6 +99,10 @@ private fun BottomTabItem(
 ) {
     // Spring-driven pill width — when the item is selected we expand the
     // background a few dp to mimic the iOS-style elastic snap from the design.
+    //
+    // A bouncy spring can overshoot below the target on the way down, which
+    // would hand `RoundedCornerShape` a negative radius and crash with
+    // `Corner size in Px can't be negative`. Clamp to `>= 0.dp`.
     val cornerRadius by animateDpAsState(
         targetValue = if (isSelected) UmainDimens.RadiusXl else 0.dp,
         animationSpec = spring(
@@ -101,13 +111,14 @@ private fun BottomTabItem(
         ),
         label = "tab-corner",
     )
+    val safeCornerRadius = cornerRadius.coerceAtLeast(0.dp)
 
     val containerColor: Color =
         if (isSelected) UmainColors.SurfaceInteractiveLayer else Color.Transparent
 
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(cornerRadius))
+            .clip(RoundedCornerShape(safeCornerRadius))
             .background(containerColor)
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 6.dp),
