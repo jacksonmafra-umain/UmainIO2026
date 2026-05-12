@@ -60,9 +60,20 @@ exposes two posts:
   Android 17 MetricStyle template) that renders a progress arc tracking
   the user's tier. Falls back to `BigTextStyle` + `setProgress` on pre-API 37.
 
-`POST_NOTIFICATIONS` is declared in the manifest. The helper silently
-no-ops when the user hasn't granted it — a settings screen would trigger
-the runtime request in a real app.
+`POST_NOTIFICATIONS` is declared in the manifest. On API 33+ the runtime
+permission is requested **on the first tap** of any notification-posting
+button via
+[`rememberNotificationPermissionRequest`](../app/src/main/java/com/umain/io2026/platform/NotificationPermission.kt):
+
+- **Rewards → "Notify me when I level up"** (`RewardsScreen`)
+- **Home → "Start tracking" / "Advance to next stage"** (`HomeScreen`)
+
+The helper wraps an `ActivityResultContracts.RequestPermission` launcher in
+a Compose-friendly `() -> Unit`. If the user grants the permission, the
+in-line `onGranted` lambda runs and `UmainNotifications.post*` actually
+emits. If they deny, the lambda is silently dropped — no retry loop. The
+helper short-circuits to `onGranted()` immediately on pre-Tiramisu
+devices where the permission is granted at install time.
 
 ## Share
 

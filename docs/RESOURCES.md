@@ -111,6 +111,7 @@ annotated with `@TraceRecomposition` — that wires up `UserRepository` /
 | Security Patch Level logging | `platform/SecurityStateLogger.kt` |
 | Glance home-screen widget with `actionStartActivity` + `actionRunCallback` | `widget/RewardsWidget.kt`, `widget/RewardsWidgetReceiver.kt`, `res/xml/rewards_widget_info.xml`, manifest receiver |
 | Notification channel + time-sensitive push + ProgressStyle (Android 17 MetricStyle) + Live Update (`postOrderTrackingLiveUpdate` with the OrderStage chain) | `platform/UmainNotifications.kt`, `POST_NOTIFICATIONS` in `AndroidManifest.xml`, wired from `RewardsScreen` (MetricStyle) and `HomeScreen` (Live Update) |
+| Compose-side runtime-permission gate for `POST_NOTIFICATIONS` (request on first tap, run-immediately on pre-Tiramisu) | `platform/NotificationPermission.kt` (`rememberNotificationPermissionRequest`), consumed by `RewardsScreen` and `HomeScreen` |
 | Quick Settings tile that deep-links to Mobile Code | `platform/MobileCodeTileService.kt`, manifest service entry |
 | Sharesheet helper (text + stable URL) | `platform/ShareCenter.kt`, share button wired into `ui/mobilecode/MobileCodeScreen.kt` |
 | Folding-posture sum type over `WindowInfoTracker` | `platform/FoldingPosture.kt` |
