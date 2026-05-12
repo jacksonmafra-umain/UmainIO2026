@@ -42,6 +42,16 @@ object UmainNotifications {
 
     private const val ID_TIME_SENSITIVE = 1001
     private const val ID_METRIC_STYLE = 1002
+    private const val ID_LIVE_UPDATE = 1003
+
+    /** Discrete stages used by [postOrderTrackingLiveUpdate]. */
+    enum class OrderStage(val label: String, val progressPercent: Int) {
+        Received("Received — preparing your order", 10),
+        Cooking("Cooking — fresh on the grill", 45),
+        Bagging("Bagging — almost ready", 75),
+        OutForDelivery("Out for delivery", 90),
+        Delivered("Delivered — enjoy your meal", 100),
+    }
 
     /**
      * Idempotent channel registration. Safe to call from
@@ -115,6 +125,62 @@ object UmainNotifications {
         }
 
         NotificationManagerCompat.from(context).notify(ID_METRIC_STYLE, builder.build())
+    }
+
+    /**
+     * Posts (or updates) the ongoing "your order is on its way" notification.
+     *
+     * The same id is reused every call so the system collapses subsequent
+     * stages into a single live update entry. The flags are the recipe for
+     * a Live Update push:
+     *
+     *  - `setOngoing(true)` so the user can't swipe it away mid-flight.
+     *  - `setCategory(CATEGORY_PROGRESS)` so the system treats it as an
+     *    activity the user is tracking.
+     *  - `setOnlyAlertOnce(true)` so the device doesn't buzz on every
+     *    stage change — the first push wakes the user, subsequent ones
+     *    update silently.
+     *  - On Android 17+ we render the journey as a segmented
+     *    `Notification.ProgressStyle` (the same "MetricStyle" template the
+     *    rewards push uses) so the user sees a filling arc; on older
+     *    releases we fall back to a regular indeterminate progress bar.
+     *
+     * Call again with the next [OrderStage] every time the back-end pushes
+     * a fulfilment status; call [clearLiveUpdate] when [OrderStage.Delivered]
+     * has been seen by the user.
+     */
+    fun postOrderTrackingLiveUpdate(
+        context: Context,
+        stage: OrderStage,
+        orderRef: String = "#A2401",
+    ) {
+        if (!hasPostPermission(context)) return
+
+        val builder = NotificationCompat.Builder(context, CHANNEL_REWARDS)
+            .setSmallIcon(R.drawable.ic_fries)
+            .setContentTitle("Order $orderRef")
+            .setContentText(stage.label)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(openAppIntent(context))
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            attachProgressStyle(context, builder, stage.progressPercent, 100)
+        } else {
+            builder
+                .setStyle(NotificationCompat.BigTextStyle().bigText(stage.label))
+                .setProgress(100, stage.progressPercent, false)
+        }
+
+        NotificationManagerCompat.from(context).notify(ID_LIVE_UPDATE, builder.build())
+    }
+
+    /** Clears the live-update entry — call after [OrderStage.Delivered]. */
+    fun clearLiveUpdate(context: Context) {
+        if (!hasPostPermission(context)) return
+        NotificationManagerCompat.from(context).cancel(ID_LIVE_UPDATE)
     }
 
     /** Cancels every notification posted by the helper. */
