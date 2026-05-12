@@ -1,11 +1,10 @@
 [versions]
 # Build system
 #
-# NOTE on AGP 9.2.0-alpha07: that alpha transitively pulls `kotlin-stdlib:2.3.10`,
-# but Gradle 9.4.1 strictly pins its embedded Kotlin to 2.3.0 — the two collide
-# during buildscript classpath resolution. Until Gradle ships an embedded Kotlin
-# 2.3.10+ wrapper, we stay on AGP `9.1.0-alpha08` which lines up with the
-# 2.0.x stdlib already present.
+# AGP 9.2.1 + Kotlin 2.3.21 ship matching stdlib coordinates, so the buildscript
+# classpath resolves cleanly against Gradle 9.4.1's embedded Kotlin. Older
+# 9.2.0-alpha builds collided with Gradle's strict `kotlin-stdlib:2.3.0` pin —
+# fixed in this stable line.
 agp = "9.2.1"
 kotlin = "2.3.21"
 
