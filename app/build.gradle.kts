@@ -124,6 +124,7 @@ dependencies {
     implementation(libs.androidx.compose.material3.adaptive.layout)
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
     implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.constraintlayout.compose)
 
     // Glance — single-pane AppWidget host. Pulls in `core-remoteviews` for the
     // RemoteViews translation that AppWidget surfaces still require.
