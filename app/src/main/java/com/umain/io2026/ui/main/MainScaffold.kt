@@ -6,18 +6,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.rememberDrawerState
+import androidx.window.core.layout.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import com.skydoves.compose.stability.runtime.TraceRecomposition
 import com.umain.io2026.auth.AuthViewModel
 import com.umain.io2026.data.UserRepository
 import com.umain.io2026.navigation.TopLevelDestination
@@ -33,20 +41,18 @@ import kotlinx.coroutines.launch
 /**
  * Top-level UI for the signed-in experience.
  *
- * Composes the four "top-level destinations" inside a [Scaffold] with:
- *  - A solid gold [UmainTitleBar] as the top bar (with a profile shortcut that
- *    opens the drawer).
- *  - A floating pill-shaped [UmainBottomTabBar] at the bottom that switches
- *    between [TopLevelDestination]s.
- *  - A [ModalNavigationDrawer] wrapper providing the profile menu — the
- *    Compose equivalent of `androidx.drawerlayout.widget.DrawerLayout`.
+ * On compact (phone) windows the four [TopLevelDestination]s are surfaced
+ * through the bespoke [UmainBottomTabBar] inside a Material 3 [Scaffold]; on
+ * medium and expanded windows (foldable, tablet, large foldable) Compose
+ * Material 3 Adaptive's [NavigationSuiteScaffold] swaps the bar for a side
+ * navigation rail without changing any of the screen composables.
  *
- * The selected tab is tracked locally instead of going through a
- * [androidx.navigation.NavController] so the bottom-bar swap stays instant.
- * The auth flow lives in a separate graph (see [com.umain.io2026.MainActivity]).
+ * The profile drawer wraps everything via [ModalNavigationDrawer] — the
+ * Compose equivalent of `androidx.drawerlayout.widget.DrawerLayout`.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+@TraceRecomposition(tag = "MainScaffold")
 fun MainScaffold(
     authViewModel: AuthViewModel,
     modifier: Modifier = Modifier,
@@ -57,6 +63,9 @@ fun MainScaffold(
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val user by UserRepository.currentUser.collectAsState()
+
+    val widthClass = currentWindowAdaptiveInfo().windowSizeClass.windowWidthSizeClass
+    val isCompact = widthClass == WindowWidthSizeClass.COMPACT
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -72,22 +81,91 @@ fun MainScaffold(
             )
         },
     ) {
+        if (isCompact) {
+            CompactScaffold(
+                selected = selected,
+                onSelect = { selected = it },
+                onOpenDrawer = { scope.launch { drawerState.open() } },
+                modifier = modifier,
+            )
+        } else {
+            ExpandedScaffold(
+                selected = selected,
+                onSelect = { selected = it },
+                onOpenDrawer = { scope.launch { drawerState.open() } },
+                modifier = modifier,
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CompactScaffold(
+    selected: TopLevelDestination,
+    onSelect: (TopLevelDestination) -> Unit,
+    onOpenDrawer: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            UmainTitleBar(title = selected.label, onProfileClick = onOpenDrawer)
+        },
+        bottomBar = {
+            UmainBottomTabBar(
+                destinations = TopLevelDestination.values().toList(),
+                selected = selected,
+                onSelect = onSelect,
+            )
+        },
+        containerColor = MaterialTheme.colorScheme.background,
+    ) { padding ->
+        DestinationHost(
+            destination = selected,
+            padding = padding,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ExpandedScaffold(
+    selected: TopLevelDestination,
+    onSelect: (TopLevelDestination) -> Unit,
+    onOpenDrawer: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // NavigationSuiteScaffold derives its layout type from the current
+    // window adaptive info (compact -> NavigationBar, medium -> NavigationRail,
+    // expanded -> NavigationDrawer). The compact branch is already handled by
+    // CompactScaffold above, so we only reach this code path on medium and
+    // expanded windows where the rail / permanent drawer is the right choice.
+    NavigationSuiteScaffold(
+        modifier = modifier.fillMaxSize(),
+        navigationSuiteItems = {
+            TopLevelDestination.values().forEach { destination ->
+                item(
+                    selected = destination == selected,
+                    onClick = { onSelect(destination) },
+                    icon = {
+                        Icon(
+                            painter = painterResource(destination.iconRes),
+                            contentDescription = destination.label,
+                        )
+                    },
+                    label = { Text(destination.label) },
+                )
+            }
+        },
+    ) {
         Scaffold(
-            modifier = modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             topBar = {
-                UmainTitleBar(
-                    title = selected.label,
-                    onProfileClick = { scope.launch { drawerState.open() } },
-                )
+                UmainTitleBar(title = selected.label, onProfileClick = onOpenDrawer)
             },
-            bottomBar = {
-                UmainBottomTabBar(
-                    destinations = TopLevelDestination.values().toList(),
-                    selected = selected,
-                    onSelect = { selected = it },
-                )
-            },
-            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.background,
+            containerColor = MaterialTheme.colorScheme.background,
         ) { padding ->
             DestinationHost(
                 destination = selected,
@@ -118,7 +196,7 @@ private fun DestinationHost(
  * Saver that lets [rememberSaveable] persist the selected destination across
  * configuration changes without forcing the enum to be `Parcelable`.
  */
-private val TopLevelDestinationSaver = androidx.compose.runtime.saveable.Saver<TopLevelDestination, String>(
+private val TopLevelDestinationSaver = Saver<TopLevelDestination, String>(
     save = { it.name },
     restore = { TopLevelDestination.valueOf(it) },
 )
