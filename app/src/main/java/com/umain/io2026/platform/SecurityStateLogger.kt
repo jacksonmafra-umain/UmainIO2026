@@ -1,23 +1,52 @@
 package com.umain.io2026.platform
 
 import android.content.Context
+import android.os.Build
+import android.os.SecurityStateManager
 import android.util.Log
-import androidx.security.state.SecurityStateManager
+import androidx.annotation.RequiresApi
+import androidx.core.content.getSystemService
 
 /**
  * Reads and logs the current platform Security Patch Level (SPL).
  *
- * Backed by `androidx.security:security-state`. The data exposed here is the
- * same surface our payments / loyalty backend can hand to a fraud-prevention
- * step that wants to reject sign-ins from clearly out-of-date devices.
+ * Two surfaces share the `SecurityStateManager` name:
+ *
+ *  - `android.os.SecurityStateManager` — the platform system service added in
+ *    Android 15 (API 35, `VANILLA_ICE_CREAM`). Its
+ *    `getGlobalSecurityState()` returns a `Bundle` with the kernel version,
+ *    vendor SPL and a list of installed WebView / module SPLs.
+ *  - `androidx.security:security-state` — the Jetpack library that backports
+ *    the same surface to older releases (it is on the runtime classpath via
+ *    `gradle/libs.versions.toml`, but is not used here so the showcase keeps
+ *    a single import of the platform API).
+ *
+ * The platform API requires API 35+, so we gate the call behind a runtime
+ * version check and silently skip on devices below `VANILLA_ICE_CREAM`. The
+ * data exposed here is the same surface our payments / loyalty backend can
+ * hand to a fraud-prevention step that wants to reject sign-ins from clearly
+ * out-of-date devices.
  */
 object SecurityStateLogger {
 
     private const val TAG = "UmainSecurityState"
 
     fun log(context: Context) {
-        val manager = SecurityStateManager(context)
-        val bundle = manager.getGlobalSecurityState()
-        Log.i(TAG, "Security state bundle: ${bundle.keySet().joinToString { "$it=${bundle.get(it)}" }}")
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+            Log.i(TAG, "SecurityStateManager unavailable on SDK ${Build.VERSION.SDK_INT}")
+            return
+        }
+        logPlatform(context)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    private fun logPlatform(context: Context) {
+        val manager = context.getSystemService<SecurityStateManager>() ?: run {
+            Log.w(TAG, "SecurityStateManager service unavailable")
+            return
+        }
+        val bundle = manager.globalSecurityState
+        val rendered = bundle.keySet().joinToString { "$it=${bundle.get(it)}" }
+        Log.i(TAG, "Security state bundle: $rendered")
     }
 }
