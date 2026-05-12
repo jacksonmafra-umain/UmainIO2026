@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Notifications
@@ -95,7 +95,7 @@ fun ProfileDrawerContent(
                 onClick = onClose,
             )
             ProfileDrawerRow(
-                icon = Icons.Filled.ExitToApp,
+                icon = Icons.AutoMirrored.Filled.ExitToApp,
                 label = "Sign out",
                 onClick = onSignOut,
             )
