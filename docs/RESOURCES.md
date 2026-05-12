@@ -50,7 +50,9 @@ library cited in the brief to the source file that uses it.
 | `androidx.core:core-performance` | `1.0.0` | `platform/PerformanceProbe.kt` — reads `DefaultDevicePerformance.mediaPerformanceClass` at startup |
 | `androidx.core:core-role` | `1.1.0` | `platform/RoleSnapshot.kt` — wraps `RoleManager` checks behind `RoleManagerCompat` constants |
 | `androidx.core:core-remoteviews` | `1.1.0` | Glance widget renders into `RemoteViews` under the hood — this is the matching Jetpack runtime |
-| `androidx.glance:glance-appwidget` + `glance-material3` | `1.2.0` | `widget/RewardsWidget.kt` + `widget/RewardsWidgetReceiver.kt` — Glance home-screen widget that surfaces the loyalty balance |
+| `androidx.glance:glance-appwidget` + `glance-material3` | `1.2.0-rc01` | `widget/RewardsWidget.kt` + `widget/RewardsWidgetReceiver.kt` — Glance home-screen widget with `actionStartActivity` + `actionRunCallback` interactions and tier-driven color shift |
+| `androidx.glance:glance-preview` + `glance-appwidget-preview` | `1.2.0-rc01` (debug-only) | three `androidx.glance.preview.Preview` blocks in `widget/RewardsWidget.kt` covering partial / gold-tier / guest states |
+| `androidx.window:window` + `window-core` | `1.5.0-rc01` | `platform/FoldingPosture.kt` — `WindowInfoTracker`-backed Flat / Book / Tabletop sum type for posture-aware UI |
 | `androidx.security:security-state` | `1.1.0-beta01` | `platform/SecurityStateLogger.kt` — surfaces the device's Security Patch Level on launch |
 | `androidx.navigation:navigation-compose` | `2.9.8` | `navigation/AppNavGraph.kt` |
 | `androidx.lifecycle:lifecycle-viewmodel-compose` | `2.10.0` | `MainActivity.kt` |
@@ -95,7 +97,7 @@ The matching `XxxScreen` composable is the **stateful** entry point —
 annotated with `@TraceRecomposition` — that wires up `UserRepository` /
 `AuthViewModel`.
 
-## Platform-level integrations added in this wave
+## Platform-level integrations
 
 | Concern | Source |
 |---|---|
@@ -103,7 +105,14 @@ annotated with `@TraceRecomposition` — that wires up `UserRepository` /
 | Device performance class probe | `platform/PerformanceProbe.kt` |
 | Default-role inspection helper | `platform/RoleSnapshot.kt` |
 | Security Patch Level logging | `platform/SecurityStateLogger.kt` |
-| Glance home-screen widget | `widget/RewardsWidget.kt`, `widget/RewardsWidgetReceiver.kt`, `res/xml/rewards_widget_info.xml`, manifest receiver |
+| Glance home-screen widget with `actionStartActivity` + `actionRunCallback` | `widget/RewardsWidget.kt`, `widget/RewardsWidgetReceiver.kt`, `res/xml/rewards_widget_info.xml`, manifest receiver |
+| Notification channel + time-sensitive push + ProgressStyle (Android 17 MetricStyle) | `platform/UmainNotifications.kt`, `POST_NOTIFICATIONS` in `AndroidManifest.xml` |
+| Quick Settings tile that deep-links to Mobile Code | `platform/MobileCodeTileService.kt`, manifest service entry |
+| Sharesheet helper (text + stable URL) | `platform/ShareCenter.kt`, share button wired into `ui/mobilecode/MobileCodeScreen.kt` |
+| Folding-posture sum type over `WindowInfoTracker` | `platform/FoldingPosture.kt` |
+| `UmainHaptics` semantic vocabulary (tap / confirm / reject) | `ui/common/Haptics.kt`, wired into `PrimaryButton` |
+| Predictive back peeling the menu catalog back to the FTU state | `ui/menu/MenuScreen.kt` (`PredictiveBackHandler` + `graphicsLayer`) |
+| Animated splash → main hand-off (overshoot scale + fade) | `MainActivity.installSplashScreen().setOnExitAnimationListener { … }` |
 
 ## Libraries deliberately not pulled
 

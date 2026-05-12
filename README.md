@@ -28,6 +28,10 @@ provider, then return to the login screen and tap **Sign in**.
   matching source file.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — module map of the
   package tree and the responsibilities of each layer.
+- [`docs/INTERACTIONS.md`](docs/INTERACTIONS.md) — Glance widget,
+  Predictive Back, Quick Settings, notifications, share, haptics,
+  splash transition and folding posture — how each works and where to
+  reach them.
 
 ## Build matrix
 
