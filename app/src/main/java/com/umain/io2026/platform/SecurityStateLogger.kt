@@ -46,7 +46,11 @@ object SecurityStateLogger {
             return
         }
         val bundle = manager.globalSecurityState
-        val rendered = bundle.keySet().joinToString { "$it=${bundle.get(it)}" }
+        // The platform Bundle only carries String values for the SPL surface,
+        // so prefer the typed accessor over the deprecated `Bundle.get(key)`.
+        val rendered = bundle.keySet().joinToString { key ->
+            "$key=${bundle.getString(key) ?: bundle.getInt(key, Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }}"
+        }
         Log.i(TAG, "Security state bundle: $rendered")
     }
 }
