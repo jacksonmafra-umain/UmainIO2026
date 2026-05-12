@@ -1,0 +1,55 @@
+package com.umain.io2026.platform
+
+import android.app.Activity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.window.layout.FoldingFeature
+import androidx.window.layout.WindowInfoTracker
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+/**
+ * Slim wrapper around `androidx.window.layout.WindowInfoTracker` so any
+ * composable can ask: "is the device folded right now, and if so along which
+ * axis?".
+ *
+ * The flow is sourced from the current activity's `windowLayoutInfo`. We
+ * surface the most interesting bit — the orientation of the folding hinge —
+ * as a [FoldingPosture] sum type, keeping consumers off the verbose
+ * `WindowLayoutInfo` / `DisplayFeature` API.
+ */
+sealed interface FoldingPosture {
+    /** No active fold — flat phone or expanded foldable. */
+    data object Flat : FoldingPosture
+
+    /** Hinge runs horizontally — "book" / tabletop mode. */
+    data object Book : FoldingPosture
+
+    /** Hinge runs vertically — laptop / tent mode. */
+    data object Tabletop : FoldingPosture
+}
+
+/** Reads the current activity's folding feature and maps it to [FoldingPosture]. */
+@Composable
+fun rememberFoldingPosture(): FoldingPosture {
+    val activity = LocalActivity.current as? ComponentActivity ?: return FoldingPosture.Flat
+    val flow = remember(activity) { foldingPostureFlow(activity) }
+    return flow.collectAsState(initial = FoldingPosture.Flat).value
+}
+
+private fun foldingPostureFlow(activity: Activity): Flow<FoldingPosture> =
+    WindowInfoTracker.getOrCreate(activity)
+        .windowLayoutInfo(activity)
+        .map { info ->
+            val fold = info.displayFeatures.firstOrNull { it is FoldingFeature } as? FoldingFeature
+                ?: return@map FoldingPosture.Flat
+            when (fold.orientation) {
+                FoldingFeature.Orientation.HORIZONTAL -> FoldingPosture.Book
+                FoldingFeature.Orientation.VERTICAL -> FoldingPosture.Tabletop
+                else -> FoldingPosture.Flat
+            }
+        }
