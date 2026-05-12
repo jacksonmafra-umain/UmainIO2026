@@ -139,6 +139,16 @@ dependencies {
     // OS surface declared in the manifest under .platform.MobileCodeCarService.
     implementation(libs.androidx.car.app)
 
+    // Compose Remote — emits a portable Compose-shaped document (`creation`)
+    // and renders it on any host surface (`player`). The View-based player
+    // is the canonical playback surface; `player-compose` is currently
+    // `@RestrictTo(LIBRARY_GROUP)`, so the showcase hosts the View through
+    // an `AndroidView`. `remote-core` carries the byte-buffer protocol.
+    implementation(libs.androidx.compose.remote.creation.compose)
+    implementation(libs.androidx.compose.remote.player.view)
+    implementation(libs.androidx.compose.remote.core)
+    implementation(libs.androidx.compose.remote.player.core)
+
     // Auth: Credential Manager + Biometrics + Security state
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.credentials)
