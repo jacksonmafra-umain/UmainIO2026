@@ -8,9 +8,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.umain.io2026.R
@@ -77,7 +81,14 @@ fun UmainBottomTabBar(
                         spotColor = UmainColors.ShadowDefault,
                     ).clip(RoundedCornerShape(UmainDimens.RadiusXl))
                     .background(UmainColors.TabBarDefault)
-                    .padding(2.dp),
+                    .padding(2.dp)
+                    // Lock the bar to the tallest item's intrinsic height and
+                    // make every item fill that height. Without this, a label
+                    // that wraps to two lines (e.g. "Mobile Code") would push
+                    // its own column taller than the others — the system tab
+                    // bar would look uneven and the selected white pill would
+                    // appear to clip the second line of the label.
+                    .height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(0.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -86,7 +97,9 @@ fun UmainBottomTabBar(
                     destination = destination,
                     isSelected = destination == selected,
                     onClick = { onSelect(destination) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
                 )
             }
         }
@@ -128,7 +141,7 @@ private fun BottomTabItem(
                 .clickable(onClick = onClick)
                 .padding(horizontal = 8.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(UmainDimens.Xxs),
+        verticalArrangement = Arrangement.Center,
     ) {
         Icon(
             painter = painterResource(destination.iconRes),
@@ -140,6 +153,11 @@ private fun BottomTabItem(
             text = destination.label,
             style = MaterialTheme.typography.labelSmall,
             color = UmainColors.TextHighEmphasis,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            modifier = Modifier
+                .padding(top = UmainDimens.Xxs)
+                .fillMaxWidth(),
         )
     }
 }
