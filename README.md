@@ -1,7 +1,7 @@
 # UmainIO2026 — Android 17 showcase
 
 A small ordering-app prototype that demonstrates the new APIs shipping in
-**Android 17 (API 37)** alongside the **AGP 9.2.0** toolchain and a curated
+**Android 17 (API 37)** alongside the **AGP 9.2.1** toolchain and a curated
 set of Jetpack libraries.
 
 The UI is based on a Figma file (`Browse | Ordering`) describing a
@@ -31,27 +31,32 @@ provider, then return to the login screen and tap **Sign in**.
 
 ## Build matrix
 
-| Tool                | Version          |
-|---------------------|------------------|
-| Android Gradle Plugin | `9.1.0-alpha08` |
-| Gradle              | `9.4.1`          |
-| Kotlin              | `2.0.21`         |
-| Compose BOM         | `2024.09.00`     |
-| compileSdk          | API 36 (minor 1) |
-| targetSdk           | 36               |
-| minSdk              | 33               |
+| Tool                  | Version           |
+|-----------------------|-------------------|
+| Android Gradle Plugin | `9.2.1`           |
+| Gradle                | `9.4.1`           |
+| Kotlin                | `2.3.21`          |
+| Compose BOM           | `2026.05.00`      |
+| compileSdk            | API 36 (minor 1)  |
+| targetSdk             | 36                |
+| minSdk                | 33                |
 
-> ### Why not AGP 9.2.0-alpha07 + Kotlin 2.3?
->
-> The brief lists AGP `9.2.0-alpha07` paired with Gradle `9.4.1`, but those two
-> are mutually incompatible today: AGP 9.2.0-alpha07 transitively requires
-> `org.jetbrains.kotlin:kotlin-stdlib:2.3.10`, while Gradle 9.4.1 strictly
-> pins its embedded Kotlin to `2.3.0`. Buildscript classpath resolution fails
-> with `Could not resolve org.jetbrains.kotlin:kotlin-stdlib:{strictly 2.3.0}`
-> before any module is configured.
->
-> Until a Gradle release ships an embedded Kotlin `2.3.10+` (or AGP publishes
-> a 9.2 alpha that aligns with `2.3.0`), the project stays on
-> AGP `9.1.0-alpha08` + Kotlin `2.0.21`. Every Jetpack library targeted by the
-> Android 17 brief (Credential Manager 1.6.0-alpha06, Biometric 1.4.0-alpha07,
-> DynamicAnimation, DrawerLayout, etc.) is still present and exercised.
+## Showcase libraries
+
+| Library                                          | Version          |
+|--------------------------------------------------|------------------|
+| `androidx.credentials:credentials`               | `1.6.0`          |
+| `androidx.credentials:credentials-play-services-auth` | `1.6.0`     |
+| `androidx.biometric:biometric-ktx`               | `1.4.0-alpha02`  |
+| `androidx.drawerlayout:drawerlayout`             | `1.2.0`          |
+| `androidx.dynamicanimation:dynamicanimation-ktx` | `1.1.0`          |
+| `androidx.coordinatorlayout:coordinatorlayout`   | `1.3.0`          |
+| `androidx.concurrent:concurrent-futures-ktx`     | `1.3.0`          |
+| `androidx.collection:collection-ktx`             | `1.6.0`          |
+| `androidx.core:core-ktx`                         | `1.18.0`         |
+| `androidx.core:core-splashscreen`                | `1.2.0`          |
+| `androidx.navigation:navigation-compose`         | `2.9.8`          |
+| `androidx.lifecycle:lifecycle-runtime-compose`   | `2.10.0`         |
+| `androidx.lifecycle:lifecycle-viewmodel-compose` | `2.10.0`         |
+| `androidx.activity:activity-compose`             | `1.13.0`         |
+| `org.jetbrains.kotlinx:kotlinx-coroutines-android` | `1.11.0`       |
