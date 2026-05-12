@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,6 +31,7 @@ import com.umain.io2026.data.FakeRewardsRepository
 import com.umain.io2026.data.UserRepository
 import com.umain.io2026.data.model.Reward
 import com.umain.io2026.data.model.RewardTier
+import com.umain.io2026.platform.UmainNotifications
 import com.umain.io2026.ui.common.PrimaryButton
 import com.umain.io2026.ui.common.SecondaryButton
 import com.umain.io2026.ui.theme.UmainColors
@@ -47,7 +49,23 @@ import com.umain.io2026.ui.theme.UmainIO2026Theme
 @TraceRecomposition(tag = "RewardsScreen")
 fun RewardsScreen(modifier: Modifier = Modifier) {
     val user by UserRepository.currentUser.collectAsStateWithLifecycle()
-    RewardsScreenContent(points = user?.loyaltyPoints ?: 0, modifier = modifier)
+    val context = LocalContext.current
+    val points = user?.loyaltyPoints ?: 0
+    RewardsScreenContent(
+        points = points,
+        onNotifyProgress = {
+            val nextTier = RewardTier.values().firstOrNull { it.threshold > points }
+            val tier = nextTier?.name ?: "Top tier"
+            val max = nextTier?.threshold ?: points
+            UmainNotifications.postRewardsProgress(
+                context = context,
+                progress = points,
+                max = max,
+                tierLabel = tier,
+            )
+        },
+        modifier = modifier,
+    )
 }
 
 /** Stateless body of the rewards tab. */
@@ -55,6 +73,7 @@ fun RewardsScreen(modifier: Modifier = Modifier) {
 fun RewardsScreenContent(
     points: Int,
     modifier: Modifier = Modifier,
+    onNotifyProgress: () -> Unit = {},
 ) {
     Box(
         modifier = modifier
@@ -69,7 +88,13 @@ fun RewardsScreenContent(
         ) {
             Spacer(modifier = Modifier.height(UmainDimens.L))
             RewardsHeader(points = points, modifier = Modifier.padding(horizontal = UmainDimens.M))
-            Spacer(modifier = Modifier.height(UmainDimens.L))
+            Spacer(modifier = Modifier.height(UmainDimens.S))
+            SecondaryButton(
+                label = "Notify me when I level up",
+                onClick = onNotifyProgress,
+                modifier = Modifier.padding(horizontal = UmainDimens.M),
+            )
+            Spacer(modifier = Modifier.height(UmainDimens.M))
             RewardsList(points = points, modifier = Modifier.weight(1f))
         }
     }

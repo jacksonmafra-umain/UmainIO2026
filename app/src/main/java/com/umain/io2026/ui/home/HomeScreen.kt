@@ -17,8 +17,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,7 +30,10 @@ import com.skydoves.compose.stability.runtime.TraceRecomposition
 import com.umain.io2026.data.FakeForYouRepository
 import com.umain.io2026.data.UserRepository
 import com.umain.io2026.data.model.ForYouCard
+import com.umain.io2026.platform.UmainNotifications
+import com.umain.io2026.platform.UmainNotifications.OrderStage
 import com.umain.io2026.ui.common.PrimaryButton
+import com.umain.io2026.ui.common.SecondaryButton
 import com.umain.io2026.ui.theme.UmainColors
 import com.umain.io2026.ui.theme.UmainDimens
 import com.umain.io2026.ui.theme.UmainIO2026Theme
@@ -44,9 +51,30 @@ import com.umain.io2026.ui.theme.UmainIO2026Theme
 @TraceRecomposition(tag = "HomeScreen")
 fun HomeScreen(modifier: Modifier = Modifier) {
     val user by UserRepository.currentUser.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    // Live-Update demo state: each tap of the tracker tile advances to the
+    // next OrderStage and posts the matching notification. Once the chain
+    // hits Delivered, the next tap clears the entry.
+    var stage by rememberSaveable { mutableStateOf<OrderStage?>(null) }
+
     HomeScreenContent(
         displayName = user?.displayName,
         cards = FakeForYouRepository.cards,
+        currentStage = stage,
+        onAdvanceOrderStage = {
+            val next = when (val s = stage) {
+                null -> OrderStage.Received
+                OrderStage.Delivered -> null
+                else -> OrderStage.values()[s.ordinal + 1]
+            }
+            stage = next
+            if (next != null) {
+                UmainNotifications.postOrderTrackingLiveUpdate(context, next)
+            } else {
+                UmainNotifications.clearLiveUpdate(context)
+            }
+        },
         modifier = modifier,
     )
 }
@@ -59,6 +87,8 @@ fun HomeScreenContent(
     displayName: String?,
     cards: List<ForYouCard>,
     modifier: Modifier = Modifier,
+    currentStage: OrderStage? = null,
+    onAdvanceOrderStage: () -> Unit = {},
 ) {
     Box(
         modifier =
@@ -97,9 +127,48 @@ fun HomeScreenContent(
                     .fillMaxWidth()
                     .weight(1f),
             ) {
+                item(key = "order-tracker") {
+                    OrderTrackerTile(stage = currentStage, onAdvance = onAdvanceOrderStage)
+                }
                 items(cards, key = { it.id }) { card -> ForYouTile(card) }
             }
         }
+    }
+}
+
+/**
+ * Live-update demo card. Each tap calls [onAdvance] which posts (or clears)
+ * the order-tracking notification — the user can pull down the shade and
+ * watch the progress arc grow.
+ */
+@Composable
+private fun OrderTrackerTile(stage: OrderStage?, onAdvance: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(UmainColors.SurfaceInteractiveLayer)
+            .padding(UmainDimens.L),
+        verticalArrangement = Arrangement.spacedBy(UmainDimens.S),
+    ) {
+        Text(
+            text = "Track your last order",
+            style = MaterialTheme.typography.headlineLarge,
+            color = UmainColors.TextHighEmphasis,
+        )
+        Text(
+            text = stage?.label ?: "Tap to start a live update — each tap advances the journey.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = UmainColors.TextMediumEmphasis,
+        )
+        SecondaryButton(
+            label = when (stage) {
+                null -> "Start tracking"
+                OrderStage.Delivered -> "Clear tracker"
+                else -> "Advance to next stage"
+            },
+            onClick = onAdvance,
+        )
     }
 }
 
