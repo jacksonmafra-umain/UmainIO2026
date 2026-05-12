@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.asStateFlow
  * Manager showcase relies on to demonstrate the passkey / password flow.
  */
 object UserRepository {
-
     private val _currentUser = MutableStateFlow<User?>(null)
 
     /** The currently authenticated user, or `null` when signed out. */
@@ -24,14 +23,18 @@ object UserRepository {
      * Builds a fake user out of the credentials the caller obtained from
      * [androidx.credentials.CredentialManager] and marks the app as signed in.
      */
-    fun signIn(id: String, displayName: String? = null) {
-        _currentUser.value = User(
-            id = id,
-            displayName = displayName ?: id.substringBefore('@').replaceFirstChar(Char::uppercase),
-            email = if ('@' in id) id else "$id@example.com",
-            loyaltyPoints = SEED_POINTS,
-            memberSince = 2024,
-        )
+    fun signIn(
+        id: String,
+        displayName: String? = null,
+    ) {
+        _currentUser.value =
+            User(
+                id = id,
+                displayName = displayName ?: id.substringBefore('@').replaceFirstChar(Char::uppercase),
+                email = if ('@' in id) id else "$id@example.com",
+                loyaltyPoints = SEED_POINTS,
+                memberSince = 2024,
+            )
     }
 
     /** Clears the cached user. */

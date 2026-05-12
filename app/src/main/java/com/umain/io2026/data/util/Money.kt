@@ -9,5 +9,4 @@ import java.util.Locale
  * Using `Locale.US` keeps the showcase deterministic in screenshots while still
  * routing through the platform `String.format` API.
  */
-fun Int.toPriceString(): String =
-    String.format(Locale.US, "$%d.%02d", this / 100, this % 100)
+fun Int.toPriceString(): String = String.format(Locale.US, "$%d.%02d", this / 100, this % 100)

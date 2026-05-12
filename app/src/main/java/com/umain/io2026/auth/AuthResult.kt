@@ -7,7 +7,6 @@ package com.umain.io2026.auth
  * a value so the UI can render a stable error state in Compose.
  */
 sealed interface AuthResult {
-
     /**
      * Credentials were accepted.
      *
@@ -28,5 +27,7 @@ sealed interface AuthResult {
     data object NoCredentialAvailable : AuthResult
 
     /** A generic failure with a human-readable [message]. */
-    data class Failure(val message: String) : AuthResult
+    data class Failure(
+        val message: String,
+    ) : AuthResult
 }

@@ -5,8 +5,8 @@ import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import androidx.biometric.BiometricPrompt
 import androidx.fragment.app.FragmentActivity
-import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 
 /**
  * Suspending wrapper around [androidx.biometric.BiometricPrompt].
@@ -20,7 +20,6 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  * documentation recommends as the default "strong" combination.
  */
 object BiometricAuthenticator {
-
     private val allowedAuthenticators = BIOMETRIC_STRONG or DEVICE_CREDENTIAL
 
     /**
@@ -28,8 +27,10 @@ object BiometricAuthenticator {
      * device credential the user can use).
      */
     fun canAuthenticate(activity: FragmentActivity): Boolean {
-        val status = BiometricManager.from(activity)
-            .canAuthenticate(allowedAuthenticators)
+        val status =
+            BiometricManager
+                .from(activity)
+                .canAuthenticate(allowedAuthenticators)
         return status == BiometricManager.BIOMETRIC_SUCCESS
     }
 
@@ -40,51 +41,59 @@ object BiometricAuthenticator {
         activity: FragmentActivity,
         title: String,
         subtitle: String,
-    ): AuthResult = suspendCancellableCoroutine { continuation ->
-        val executor = activity.mainExecutor
-        val prompt = BiometricPrompt(
-            activity,
-            executor,
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(
-                    result: BiometricPrompt.AuthenticationResult
-                ) {
-                    if (continuation.isActive) {
-                        continuation.resume(AuthResult.Success(identifier = "biometric"))
-                    }
-                }
+    ): AuthResult =
+        suspendCancellableCoroutine { continuation ->
+            val executor = activity.mainExecutor
+            val prompt =
+                BiometricPrompt(
+                    activity,
+                    executor,
+                    object : BiometricPrompt.AuthenticationCallback() {
+                        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                            if (continuation.isActive) {
+                                continuation.resume(AuthResult.Success(identifier = "biometric"))
+                            }
+                        }
 
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    if (!continuation.isActive) return
-                    val mapped = when (errorCode) {
-                        BiometricPrompt.ERROR_USER_CANCELED,
-                        BiometricPrompt.ERROR_NEGATIVE_BUTTON,
-                        BiometricPrompt.ERROR_CANCELED -> AuthResult.Cancelled
+                        override fun onAuthenticationError(
+                            errorCode: Int,
+                            errString: CharSequence,
+                        ) {
+                            if (!continuation.isActive) return
+                            val mapped =
+                                when (errorCode) {
+                                    BiometricPrompt.ERROR_USER_CANCELED,
+                                    BiometricPrompt.ERROR_NEGATIVE_BUTTON,
+                                    BiometricPrompt.ERROR_CANCELED,
+                                    -> AuthResult.Cancelled
 
-                        BiometricPrompt.ERROR_NO_BIOMETRICS,
-                        BiometricPrompt.ERROR_HW_NOT_PRESENT,
-                        BiometricPrompt.ERROR_HW_UNAVAILABLE -> AuthResult.NoCredentialAvailable
+                                    BiometricPrompt.ERROR_NO_BIOMETRICS,
+                                    BiometricPrompt.ERROR_HW_NOT_PRESENT,
+                                    BiometricPrompt.ERROR_HW_UNAVAILABLE,
+                                    -> AuthResult.NoCredentialAvailable
 
-                        else -> AuthResult.Failure(errString.toString())
-                    }
-                    continuation.resume(mapped)
-                }
+                                    else -> AuthResult.Failure(errString.toString())
+                                }
+                            continuation.resume(mapped)
+                        }
 
-                override fun onAuthenticationFailed() {
-                    // Single failed attempt — keep the prompt open and let the
-                    // user retry. Only `onAuthenticationError` is terminal.
-                }
-            },
-        )
+                        override fun onAuthenticationFailed() {
+                            // Single failed attempt — keep the prompt open and let the
+                            // user retry. Only `onAuthenticationError` is terminal.
+                        }
+                    },
+                )
 
-        val info = BiometricPrompt.PromptInfo.Builder()
-            .setTitle(title)
-            .setSubtitle(subtitle)
-            .setAllowedAuthenticators(allowedAuthenticators)
-            .build()
+            val info =
+                BiometricPrompt.PromptInfo
+                    .Builder()
+                    .setTitle(title)
+                    .setSubtitle(subtitle)
+                    .setAllowedAuthenticators(allowedAuthenticators)
+                    .build()
 
-        prompt.authenticate(info)
+            prompt.authenticate(info)
 
-        continuation.invokeOnCancellation { prompt.cancelAuthentication() }
-    }
+            continuation.invokeOnCancellation { prompt.cancelAuthentication() }
+        }
 }

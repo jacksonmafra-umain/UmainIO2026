@@ -18,7 +18,9 @@ data class Reward(
 /**
  * Reward tiers ordered by unlock threshold.
  */
-enum class RewardTier(val threshold: Int) {
+enum class RewardTier(
+    val threshold: Int,
+) {
     Bronze(threshold = 1500),
     Silver(threshold = 3000),
     Gold(threshold = 4500),

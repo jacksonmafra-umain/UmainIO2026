@@ -26,31 +26,38 @@ import androidx.credentials.exceptions.NoCredentialException
  * The class is `Activity`-aware because Credential Manager requires an
  * activity context to display its bottom sheet.
  */
-class CredentialAuthClient(context: Context) {
-
+class CredentialAuthClient(
+    context: Context,
+) {
     private val credentialManager: CredentialManager = CredentialManager.create(context)
 
     /**
      * Prompts the user to pick a saved credential (password today, passkey
      * tomorrow). Must be called from an `Activity` context.
      */
-    suspend fun signIn(activityContext: Context): AuthResult = try {
-        val request = GetCredentialRequest(listOf(GetPasswordOption()))
-        val response = credentialManager.getCredential(activityContext, request)
-        when (val credential = response.credential) {
-            is PasswordCredential -> AuthResult.Success(
-                identifier = credential.id,
-                displayName = credential.id.substringBefore('@'),
-            )
-            else -> AuthResult.Failure("Unsupported credential type: ${credential.type}")
+    suspend fun signIn(activityContext: Context): AuthResult =
+        try {
+            val request = GetCredentialRequest(listOf(GetPasswordOption()))
+            val response = credentialManager.getCredential(activityContext, request)
+            when (val credential = response.credential) {
+                is PasswordCredential -> {
+                    AuthResult.Success(
+                        identifier = credential.id,
+                        displayName = credential.id.substringBefore('@'),
+                    )
+                }
+
+                else -> {
+                    AuthResult.Failure("Unsupported credential type: ${credential.type}")
+                }
+            }
+        } catch (_: GetCredentialCancellationException) {
+            AuthResult.Cancelled
+        } catch (_: NoCredentialException) {
+            AuthResult.NoCredentialAvailable
+        } catch (e: GetCredentialException) {
+            AuthResult.Failure(e.localizedMessage ?: "Sign-in failed")
         }
-    } catch (_: GetCredentialCancellationException) {
-        AuthResult.Cancelled
-    } catch (_: NoCredentialException) {
-        AuthResult.NoCredentialAvailable
-    } catch (e: GetCredentialException) {
-        AuthResult.Failure(e.localizedMessage ?: "Sign-in failed")
-    }
 
     /**
      * Persists a brand-new password credential so the user can sign in with one
@@ -60,13 +67,14 @@ class CredentialAuthClient(context: Context) {
         activityContext: Context,
         identifier: String,
         password: String,
-    ): AuthResult = try {
-        val request = CreatePasswordRequest(id = identifier, password = password)
-        credentialManager.createCredential(activityContext, request)
-        AuthResult.Success(identifier = identifier, displayName = identifier.substringBefore('@'))
-    } catch (_: CreateCredentialCancellationException) {
-        AuthResult.Cancelled
-    } catch (e: CreateCredentialException) {
-        AuthResult.Failure(e.localizedMessage ?: "Registration failed")
-    }
+    ): AuthResult =
+        try {
+            val request = CreatePasswordRequest(id = identifier, password = password)
+            credentialManager.createCredential(activityContext, request)
+            AuthResult.Success(identifier = identifier, displayName = identifier.substringBefore('@'))
+        } catch (_: CreateCredentialCancellationException) {
+            AuthResult.Cancelled
+        } catch (e: CreateCredentialException) {
+            AuthResult.Failure(e.localizedMessage ?: "Registration failed")
+        }
 }

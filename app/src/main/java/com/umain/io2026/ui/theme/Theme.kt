@@ -11,32 +11,27 @@ import androidx.compose.runtime.Composable
  * The Figma source is light-only; a matching dark palette could be derived later
  * but is intentionally out of scope for this showcase.
  */
-private val LightColors = lightColorScheme(
-    primary = UmainColors.Gold400,
-    onPrimary = UmainColors.TextConstantDark,
-    primaryContainer = UmainColors.Gold400,
-    onPrimaryContainer = UmainColors.TextConstantDark,
-
-    secondary = UmainColors.OrangeDark400,
-    onSecondary = UmainColors.Neutral00,
-
-    tertiary = UmainColors.Green400,
-    onTertiary = UmainColors.Neutral00,
-
-    error = UmainColors.Red500,
-    onError = UmainColors.Neutral00,
-
-    background = UmainColors.SurfaceBottomLayer,
-    onBackground = UmainColors.TextHighEmphasis,
-
-    surface = UmainColors.SurfaceMainLayer,
-    onSurface = UmainColors.TextHighEmphasis,
-    surfaceVariant = UmainColors.SurfaceInteractiveLayer,
-    onSurfaceVariant = UmainColors.TextMediumEmphasis,
-
-    outline = UmainColors.BorderButtonSecondary,
-    outlineVariant = UmainColors.BorderButtonSecondary,
-)
+private val LightColors =
+    lightColorScheme(
+        primary = UmainColors.Gold400,
+        onPrimary = UmainColors.TextConstantDark,
+        primaryContainer = UmainColors.Gold400,
+        onPrimaryContainer = UmainColors.TextConstantDark,
+        secondary = UmainColors.OrangeDark400,
+        onSecondary = UmainColors.Neutral00,
+        tertiary = UmainColors.Green400,
+        onTertiary = UmainColors.Neutral00,
+        error = UmainColors.Red500,
+        onError = UmainColors.Neutral00,
+        background = UmainColors.SurfaceBottomLayer,
+        onBackground = UmainColors.TextHighEmphasis,
+        surface = UmainColors.SurfaceMainLayer,
+        onSurface = UmainColors.TextHighEmphasis,
+        surfaceVariant = UmainColors.SurfaceInteractiveLayer,
+        onSurfaceVariant = UmainColors.TextMediumEmphasis,
+        outline = UmainColors.BorderButtonSecondary,
+        outlineVariant = UmainColors.BorderButtonSecondary,
+    )
 
 /**
  * Root theme.
@@ -47,7 +42,7 @@ private val LightColors = lightColorScheme(
 @Composable
 fun UmainIO2026Theme(
     @Suppress("UNUSED_PARAMETER") darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit
+    content: @Composable () -> Unit,
 ) {
     MaterialTheme(
         colorScheme = LightColors,
