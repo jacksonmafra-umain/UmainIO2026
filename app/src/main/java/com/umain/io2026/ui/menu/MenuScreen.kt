@@ -2,15 +2,24 @@ package com.umain.io2026.ui.menu
 
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -22,9 +31,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.skydoves.compose.stability.runtime.TraceRecomposition
 import com.umain.io2026.R
 import com.umain.io2026.data.FakeMenuRepository
+import com.umain.io2026.data.model.MenuCategory
+import com.umain.io2026.platform.FoldingPosture
+import com.umain.io2026.platform.rememberFoldingPosture
 import com.umain.io2026.ui.common.ButtonSpec
 import com.umain.io2026.ui.common.UmainEmptyState
 import com.umain.io2026.ui.theme.UmainColors
@@ -129,18 +142,81 @@ fun MenuScreenContent(
 @Composable
 private fun ColumnScope.MenuCatalog(modifier: Modifier = Modifier) {
     var selectedCategory by remember { mutableStateOf(FakeMenuRepository.categories.first()) }
+    val posture = rememberFoldingPosture()
+    val items = FakeMenuRepository.forCategory(selectedCategory.id)
 
-    Column(modifier = modifier) {
-        CategoryChips(
-            categories = FakeMenuRepository.categories,
-            selected = selectedCategory,
-            onSelect = { selectedCategory = it },
-        )
-        Spacer(modifier = Modifier.height(UmainDimens.M))
-        MenuItemGrid(
-            items = FakeMenuRepository.forCategory(selectedCategory.id),
-            modifier = Modifier.weight(1f),
-        )
+    if (posture is FoldingPosture.Book) {
+        // Book posture (vertical hinge, two pages side-by-side): render
+        // a left-rail of categories and the grid on the right. The hinge
+        // sits visually between the two panes, matching the reading
+        // experience of an open book.
+        Row(modifier = modifier) {
+            CategoryRail(
+                categories = FakeMenuRepository.categories,
+                selected = selectedCategory,
+                onSelect = { selectedCategory = it },
+                modifier = Modifier
+                    .width(180.dp)
+                    .fillMaxHeight(),
+            )
+            Spacer(modifier = Modifier.width(UmainDimens.M))
+            MenuItemGrid(
+                items = items,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+            )
+        }
+    } else {
+        Column(modifier = modifier) {
+            CategoryChips(
+                categories = FakeMenuRepository.categories,
+                selected = selectedCategory,
+                onSelect = { selectedCategory = it },
+            )
+            Spacer(modifier = Modifier.height(UmainDimens.M))
+            MenuItemGrid(
+                items = items,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+/**
+ * Vertical list of categories used as the left rail on Book-posture
+ * foldables. Visually mirrors [CategoryChips] (same colours, same pill
+ * radius) so swapping between postures doesn't feel jarring.
+ */
+@Composable
+private fun CategoryRail(
+    categories: List<MenuCategory>,
+    selected: MenuCategory,
+    onSelect: (MenuCategory) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(UmainDimens.Xs),
+    ) {
+        items(items = categories, key = { it.id }) { category ->
+            val background =
+                if (category == selected) UmainColors.Gold400 else UmainColors.SurfaceInteractiveLayer
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(UmainDimens.RadiusXxl))
+                    .background(background)
+                    .clickable { onSelect(category) }
+                    .padding(horizontal = UmainDimens.M, vertical = UmainDimens.S),
+            ) {
+                Text(
+                    text = category.label,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = UmainColors.TextHighEmphasis,
+                )
+            }
+        }
     }
 }
 
