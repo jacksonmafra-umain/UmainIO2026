@@ -39,7 +39,7 @@ lifecycleViewmodelCompose = "2.10.0"
 navigationCompose = "2.9.8"
 
 # Showcase libraries
-biometric = "1.4.0-alpha02"
+biometric = "1.4.0-alpha07"
 credentials = "1.6.0"
 drawerlayout = "1.2.0"
 dynamicanimation = "1.1.0"
@@ -124,7 +124,8 @@ androidx-compose-remote-core = { group = "androidx.compose.remote", name = "remo
 androidx-compose-remote-player-core = { group = "androidx.compose.remote", name = "remote-player-core", version.ref = "composeRemote" }
 
 # Auth + Security
-androidx-biometric = { group = "androidx.biometric", name = "biometric-ktx", version.ref = "biometric" }
+androidx-biometric = { group = "androidx.biometric", name = "biometric", version.ref = "biometric" }
+androidx-biometric-compose = { group = "androidx.biometric", name = "biometric-compose", version.ref = "biometric" }
 androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
 androidx-credentials-play-services-auth = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
 androidx-security-state = { group = "androidx.security", name = "security-state", version.ref = "securityState" }
