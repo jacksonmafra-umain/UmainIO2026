@@ -1,17 +1,14 @@
 # Compose Remote: how to ship a Compose tree over the wire
 
-Some context first: I needed to render the same little badge on three
-surfaces — an in-app screen, a Wear watch face (eventually), and an
-Android Auto cluster. Three implementations? Three QA cycles? Three
-different teams asking why their version doesn't match the design?
-Nope.
+I was watching The Android Show (the Developers' Cut 2026) the other day and realized that the "intelligence system" future Google is talking about is basically a giant playground for the stuff I've been poking at. Gemini is moving into the car, understanding if a 65-inch TV will fit in your trunk, or ordering double tacos on DoorDash while you navigate to the Polestar 4's next charging stop.
 
-Enter Compose Remote. It is, roughly, "describe a Compose tree,
-serialise it to bytes, render those bytes anywhere a Compose Remote
-player exists." It's still in alpha (1.0.0-alpha010 as of writing),
-the API surface jumps around between releases, and the official
-Compose wrapper is `@RestrictTo(LIBRARY_GROUP)` for now. I shipped it
-anyway. Here's how it went.
+The purpose of this demo repo is to figure out how to build for that world. We're looking at how to render UI on surfaces that aren't just a phone screen—like a Lucid's dashboard or a Mini's circular display. So far, this series covers two main topics:
+1. Shipping Compose trees over the wire with Compose Remote (this post).
+2. Building widgets that don't suck using Jetpack Glance (the other post in this folder).
+
+Some context on why I started this: I needed to render the same little badge on three surfaces — an in-app screen, a Wear watch face (eventually), and an Android Auto cluster. Three implementations? Three QA cycles? Three different teams asking why their version doesn't match the design? Nope.
+
+Enter Compose Remote. It is, roughly, "describe a Compose tree, serialise it to bytes, render those bytes anywhere a Compose Remote player exists." It's still in alpha (1.0.0-alpha010 as of writing), the API surface jumps around between releases, and the official Compose wrapper is `@RestrictTo(LIBRARY_GROUP)` for now. I shipped it anyway. Here's how it went.
 
 ## Two halves: creation and player
 
@@ -194,31 +191,22 @@ alpha software, and I expect it'll be smarter by GA.
 
 ## What I'd actually use this for
 
-Honestly, my use case for this is the watch face / Auto cluster path
-described above: design once, render anywhere a player exists. The
-other path I'm thinking about is server-driven UI — the server emits a
-Compose Remote byte buffer that any client can render, no client-side
-schema upgrades required. Whether the alpha will graduate to GA fast
-enough to bet a product on that is a different question.
+Honestly, my use case for this is the watch face / Auto cluster path described above: design once, render anywhere a player exists. But after the 2026 show, it's clear this is also about the "intelligence system" shift. 
 
-For now, it's a fun showcase to wire up and a great way to feel like
-you've shipped a tiny Compose universe inside an `AndroidView`.
+Think about server-driven UI where the server (or Gemini) emits a Compose Remote byte buffer that any client can render, no client-side schema upgrades required. Whether the alpha will graduate to GA fast enough to bet a product on that is a different question, but the prospect of Gemini ordering my tacos and then rendering a "Taco Progress" badge on my circular Mini screen is too good to ignore.
+
+For now, it's a fun showcase to wire up and a great way to feel like you've shipped a tiny Compose universe inside an `AndroidView`.
 
 ## Links worth bookmarking
 
-- [Source tree](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/remote/)
-  — start here for any deep dive.
-- [`CaptureRemoteDocument.kt`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/remote/remote-creation-compose/src/main/java/androidx/compose/remote/creation/compose/capture/CaptureRemoteDocument.kt)
-  — the canonical "capture a single document" entry point.
-- [`RotateSample.kt`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/remote/remote-creation-compose/samples/src/main/java/androidx/compose/remote/creation/compose/samples/RotateSample.kt)
-  — the smallest possible RemoteCompose tree.
-- [`RemoteDocumentPlayer.kt`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/remote/remote-player-compose/src/main/java/androidx/compose/remote/player/compose/RemoteDocumentPlayer.kt)
-  — the Compose wrapper around the View player (currently
-  library-internal, will eventually go public).
-- [`RemoteComposePlayer.java`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/remote/remote-player-view/src/main/java/androidx/compose/remote/player/view/RemoteComposePlayer.java)
-  — the View-based player you can host inside an `AndroidView` today.
-- [`AGENTS.md`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/remote/AGENTS.md)
-  — the AndroidX team's own short-form description of the module.
+- [The Android Show: Developers' Cut 2026](https://android-developers.googleblog.com/2026/05/the-android-show-developers-cut-2026.html) — the source of my recent existential dread.
+- [Latest Android Updates](https://developer.android.com/latest-updates) — where the official stuff lives.
+- [Source tree](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/remote/) — start here for any deep dive.
+- [`CaptureRemoteDocument.kt`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/remote/remote-creation-compose/src/main/java/androidx/compose/remote/creation/compose/capture/CaptureRemoteDocument.kt) — the canonical "capture a single document" entry point.
+- [`RotateSample.kt`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/remote/remote-creation-compose/samples/src/main/java/androidx/compose/remote/creation/compose/samples/RotateSample.kt) — the smallest possible RemoteCompose tree.
+- [`RemoteDocumentPlayer.kt`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/remote/remote-player-compose/src/main/java/androidx/compose/remote/player/compose/RemoteDocumentPlayer.kt) — the Compose wrapper (currently library-internal).
+- [`RemoteComposePlayer.java`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/remote/remote-player-view/src/main/java/androidx/compose/remote/player/view/RemoteComposePlayer.java) — the View-based player you can host inside an `AndroidView` today.
+- [`AGENTS.md`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/remote/AGENTS.md) — the AndroidX team's own short-form description.
 
 If you want a working end-to-end example, peek at
 [`platform/remote/`](../../app/src/main/java/com/umain/io2026/platform/remote/)
