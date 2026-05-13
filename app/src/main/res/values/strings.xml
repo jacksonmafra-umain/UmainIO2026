@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Umain</string>
     <string name="rewards_widget_description">Umain rewards points at a glance</string>
+    <string name="order_tracking_widget_description">Live progress of your last Umain order</string>
     <string name="mobile_code_shortcut_short">Mobile code</string>
     <string name="mobile_code_shortcut_long">Open your loyalty code at the counter</string>
 </resources>
