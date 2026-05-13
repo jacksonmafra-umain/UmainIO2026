@@ -45,6 +45,12 @@ import com.umain.io2026.ui.theme.UmainIO2026Theme
  * Reads the user's loyalty balance from [UserRepository] and delegates to
  * [RewardsScreenContent]. Annotated with [TraceRecomposition] because the
  * spring-driven progress bar inside is a common recomposition hotspot.
+ *
+ * The "Notify me when I level up" CTA is wrapped in
+ * [rememberNotificationPermissionRequest] because
+ * [UmainNotifications.postRewardsProgress] silently no-ops without the
+ * `POST_NOTIFICATIONS` permission on API 33+ — without the gate the
+ * button looked broken on first launch.
  */
 @Composable
 @TraceRecomposition(tag = "RewardsScreen")
@@ -56,10 +62,6 @@ fun RewardsScreen(
     val context = LocalContext.current
     val points = user?.loyaltyPoints ?: 0
 
-    // `postRewardsProgress` silently no-ops without POST_NOTIFICATIONS on
-    // API 33+, which is why the CTA used to look broken on first launch.
-    // Wrap the post in the runtime-permission gate so the system dialog is
-    // shown the first time and subsequent taps go straight through.
     val onNotifyProgress = rememberNotificationPermissionRequest(
         onGranted = {
             val nextTier = RewardTier.values().firstOrNull { it.threshold > points }
@@ -82,7 +84,15 @@ fun RewardsScreen(
     )
 }
 
-/** Stateless body of the rewards tab. */
+/**
+ * Stateless body of the rewards tab.
+ *
+ * Title bar (via [header]) + rounded white panel + reward rows all live
+ * inside a single `Column.verticalScroll` so the yellow header scrolls
+ * off in landscape together with the page content. The reward
+ * catalogue is small enough that a non-lazy Column is fine; a
+ * LazyColumn would forbid the nested verticalScroll.
+ */
 @Composable
 fun RewardsScreenContent(
     points: Int,
@@ -90,12 +100,6 @@ fun RewardsScreenContent(
     onNotifyProgress: () -> Unit = {},
     header: @Composable () -> Unit = {},
 ) {
-    // Title bar + rounded white panel + reward rows all live inside a
-    // single Column-with-verticalScroll so the whole page scrolls — the
-    // title bar is no longer pinned by the Scaffold and now scrolls off
-    // in landscape. The reward catalogue is small enough that a non-lazy
-    // Column is fine; switching to LazyColumn would prevent the nested
-    // verticalScroll.
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -176,10 +180,6 @@ private fun RewardsList(
         modifier = modifier.padding(horizontal = UmainDimens.M, vertical = UmainDimens.M),
         verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
     ) {
-        // Authored with the Compose Remote DSL and played back through the
-        // View-side `RemoteComposePlayer`. The same byte buffer could ship
-        // to a Wear face or Auto cluster — the showcase renders it
-        // on-device so the round-trip is visible.
         val (tier, accent) = tierAndAccent(points)
         Box(
             modifier = Modifier.fillMaxWidth(),

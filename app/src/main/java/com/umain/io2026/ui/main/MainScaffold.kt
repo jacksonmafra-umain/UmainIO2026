@@ -47,6 +47,11 @@ import kotlinx.coroutines.launch
  * Material 3 Adaptive's [NavigationSuiteScaffold] swaps the bar for a side
  * navigation rail without changing any of the screen composables.
  *
+ * The compact/expanded split keys on `screenWidthDp < 600` (the Material 3
+ * compact-to-medium breakpoint) read straight from `LocalConfiguration`,
+ * which keeps us off the deprecated `currentWindowAdaptiveInfo` +
+ * `WindowWidthSizeClass` surface.
+ *
  * The profile drawer wraps everything via [ModalNavigationDrawer] — the
  * Compose equivalent of `androidx.drawerlayout.widget.DrawerLayout`.
  */
@@ -64,9 +69,6 @@ fun MainScaffold(
     val scope = rememberCoroutineScope()
     val user by UserRepository.currentUser.collectAsState()
 
-    // 600 dp is the Material 3 compact-to-medium width breakpoint. Reading
-    // `screenWidthDp` from `LocalConfiguration` keeps us off the deprecated
-    // `currentWindowAdaptiveInfo` + `WindowWidthSizeClass` surface.
     val isCompact = LocalConfiguration.current.screenWidthDp < 600
 
     ModalNavigationDrawer(
@@ -101,6 +103,15 @@ fun MainScaffold(
     }
 }
 
+/**
+ * Compact (phone-width) layout. The bottom tab bar is the only system-bar
+ * aware decoration the Scaffold renders — the title bar is pushed into
+ * each screen's scrolling container via [DestinationHost.header] so it
+ * scrolls off in landscape. `contentWindowInsets = WindowInsets(0, 0, 0, 0)`
+ * because both the title bar and the bottom tab bar handle their own
+ * status / navigation bar insets; letting Scaffold consume them too would
+ * stop the yellow bar from reaching edge-to-edge under the status bar.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CompactScaffold(
@@ -111,9 +122,6 @@ private fun CompactScaffold(
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        // The title bar is no longer pinned in the Scaffold's topBar slot —
-        // it is rendered *inside* each screen's scrolling container so it
-        // scrolls off in landscape. See [DestinationHost.header].
         bottomBar = {
             UmainBottomTabBar(
                 destinations = TopLevelDestination.values().toList(),
@@ -121,11 +129,6 @@ private fun CompactScaffold(
                 onSelect = onSelect,
             )
         },
-        // The title bar (status-bar inset aware) and the bottom tab bar
-        // (navigation-bar inset aware) both handle their own system-bar
-        // padding, so the Scaffold itself should not consume the insets —
-        // otherwise the yellow title bar would not reach edge-to-edge under
-        // the status bar.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
@@ -138,6 +141,15 @@ private fun CompactScaffold(
     }
 }
 
+/**
+ * Medium / expanded layout. `NavigationSuiteScaffold` picks the right
+ * layout type from the current window adaptive info — `NavigationRail`
+ * on medium widths and `NavigationDrawer` (permanent) on expanded ones.
+ * The compact branch is already served by [CompactScaffold], so this
+ * function only runs when the rail / permanent drawer is the right
+ * call. The title bar lives inside each screen's scrolling container,
+ * matching [CompactScaffold].
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ExpandedScaffold(
@@ -146,11 +158,6 @@ private fun ExpandedScaffold(
     onOpenDrawer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // NavigationSuiteScaffold derives its layout type from the current
-    // window adaptive info (compact -> NavigationBar, medium -> NavigationRail,
-    // expanded -> NavigationDrawer). The compact branch is already handled by
-    // CompactScaffold above, so we only reach this code path on medium and
-    // expanded windows where the rail / permanent drawer is the right choice.
     NavigationSuiteScaffold(
         modifier = modifier.fillMaxSize(),
         navigationSuiteItems = {
@@ -171,8 +178,6 @@ private fun ExpandedScaffold(
     ) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            // Title bar lives inside each screen's scrolling container, not
-            // pinned by the Scaffold — matches the CompactScaffold above.
             containerColor = MaterialTheme.colorScheme.background,
         ) { padding ->
             DestinationHost(
