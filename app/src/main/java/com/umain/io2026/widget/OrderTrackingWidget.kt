@@ -3,6 +3,8 @@ package com.umain.io2026.widget
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,17 +51,19 @@ import com.umain.io2026.platform.UmainNotifications.OrderStage
  * screen, with a linear progress bar showing how far the order has
  * advanced. Tapping the widget opens [MainActivity].
  *
- * The widget reads [OrderTrackingRepository.currentStage] inside
- * [provideGlance] — when the home screen advances the stage (or the
- * Delivered tap clears it), the in-app code calls
- * `OrderTrackingWidget().updateAll(context)` and the host re-renders
- * every installed instance with the new snapshot.
+ * The widget composition observes
+ * [OrderTrackingRepository.currentStage] via `collectAsState` so every
+ * emission of the StateFlow triggers a recomposition — no manual
+ * `updateAll` is required while the widget session is alive. The
+ * `OrderTrackingWidget().updateAll(context)` call in [HomeScreen] still
+ * fires so the host wakes the session up on devices where it was idle.
  */
 class OrderTrackingWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val stage = OrderTrackingRepository.currentStage.value
+        OrderTrackingRepository.bootstrap(context)
         provideContent {
+            val stage by OrderTrackingRepository.currentStage.collectAsState()
             OrderTrackingWidgetBody(stage = stage)
         }
     }

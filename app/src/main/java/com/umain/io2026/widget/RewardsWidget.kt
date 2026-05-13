@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,8 +62,9 @@ import com.umain.io2026.data.model.User
 class RewardsWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val user = UserRepository.currentUser.value
+        UserRepository.bootstrap(context)
         provideContent {
+            val user by UserRepository.currentUser.collectAsState()
             RewardsWidgetBody(user = user)
         }
     }
