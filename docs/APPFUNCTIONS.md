@@ -105,39 +105,77 @@ annotation to keep callers honest.
    and extends the dispatcher in `UmainAppFunctionService`. The
    manifest does not need to change.
 
-## CLI cheat sheet
+## Testing without a real assistant
 
-The platform ships an `appfunctions` shell command on API 36+ that
-mirrors the `AppFunctionManager` API. Useful while iterating:
+There is **no `cmd appfunctions` shell command** on Android — invoking
+functions from `adb shell` directly is not supported. The platform
+binds the service only when:
 
-```bash
-# List every function declared by this app:
-adb shell cmd appfunctions list com.umain.io2026
+- the device is API 36+ (`Build.VERSION_CODES.BAKLAVA`), and
+- the caller holds `android.permission.EXECUTE_APP_FUNCTIONS` (the
+  system AI assistant + a small allowlist of privileged agents).
 
-# Invoke a function by id (no args), and print the typed reply:
-adb shell cmd appfunctions execute \
-    com.umain.io2026 getRewardsBalance
+That leaves three ways to exercise the showcase's functions while
+iterating:
 
-# Push the order tracker forward one stage; the Live Update
-# notification + the order-tracking widget both refresh automatically:
-adb shell cmd appfunctions execute \
-    com.umain.io2026 advanceOrderStage
+### 1. Instrumentation tests via `appfunctions-testing`
+
+The
+[`androidx.appfunctions:appfunctions-testing`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:appfunctions/appfunctions-testing/)
+artifact ships a fake `AppFunctionManager` that runs inside the app
+process — no privileged caller, no API-36 requirement. Pull it as a
+`androidTestImplementation` dependency and drive the entry points from
+a regular instrumentation test:
+
+```kotlin
+val manager = FakeAppFunctionManager(context)
+val response = manager.executeAppFunction(
+    ExecuteAppFunctionRequest(
+        targetPackageName = "com.umain.io2026",
+        functionIdentifier = UmainAppFunctionServiceIds.GET_REWARDS_BALANCE_ID,
+        functionParameters = AppFunctionData.EMPTY,
+    ),
+)
 ```
 
-For a function that takes parameters, pass them as JSON after the
-function id:
+The generated `UmainAppFunctionServiceIds` class supplies the function
+ids (one constant per `@AppFunction` method).
+
+### 2. An "agent app" using `AppFunctionManager`
+
+The canonical end-to-end harness from AOSP is a second app holding
+`EXECUTE_APP_FUNCTIONS` that calls into the showcase via
+`AppFunctionManager.getInstance(context).executeAppFunction(...)`. See
+[`AppFunctionCaller.kt`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:appfunctions/integration-tests/agentapp/src/main/kotlin/androidx/appfunctions/integration/test/agent/AppFunctionCaller.kt)
+in the AOSP integration tests for the full pattern.
+
+### 3. The system AI assistant on a real device
+
+On a Pixel running Android 16+ with Gemini's App Functions integration
+enabled, asking the assistant something like "what is my rewards
+balance?" or "advance my order" routes through `getRewardsBalance` /
+`advanceOrderStage` automatically. This is the user-facing path; it
+is also the slowest feedback loop while you're iterating on the
+schema.
+
+### Sanity-checking the install
+
+What you *can* poke from the shell is whether the service is bound
+correctly and whether the generated schema XML shipped:
 
 ```bash
-adb shell cmd appfunctions execute \
-    com.umain.io2026 createNote \
-    '{"title":"Friday lunch","content":"WcMuffins for everyone"}'
+# Confirm the manifest declares the generated service:
+adb shell dumpsys package com.umain.io2026 | grep AppFunctionService
+
+# Pull the generated schema out of the installed APK:
+adb shell pm path com.umain.io2026
+adb pull <one of the APK paths> /tmp/umain.apk
+unzip -p /tmp/umain.apk assets/umain_app_functions.xml | xmllint --format -
 ```
 
-If the `cmd appfunctions` surface is not available on the connected
-device (anything below API 36), the same calls also flow through the
-`AppFunctionManager` API from a privileged test harness — see the
-[`appfunctions-testing`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:appfunctions/appfunctions-testing/)
-artifact for the fake manager used in instrumentation tests.
+The second snippet prints the typed schema the platform reads to
+discover your functions — useful when verifying that a new
+`@AppFunction` actually made it through KSP.
 
 ## Why a typed surface
 

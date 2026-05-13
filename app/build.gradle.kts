@@ -162,6 +162,7 @@ dependencies {
     implementation(libs.androidx.appfunctions)
     implementation(libs.androidx.appfunctions.service)
     ksp(libs.androidx.appfunctions.compiler)
+    androidTestImplementation(libs.androidx.appfunctions.testing)
 
     // Auth: Credential Manager + Biometrics + Security state
     implementation(libs.androidx.biometric)
