@@ -10,6 +10,7 @@
 #     ./setup.sh --check         # check only, no installs / no build
 #     ./setup.sh --install-apk   # full path, end by installing the APK
 #     ./setup.sh --avd           # also create an API 37 google_apis x86_64 AVD
+#     ./setup.sh --android-cli   # also wire the `android` agent CLI + skills
 #     ./setup.sh --help
 #
 # Designed for macOS + Linux. Works whether the Android SDK lives at
@@ -31,6 +32,16 @@ readonly OPTIONAL_EMULATOR="emulator"
 readonly OPTIONAL_SYSTEM_IMAGE="system-images;android-37;google_apis;x86_64"
 readonly AVD_NAME="UmainIO2026_API37"
 
+# Android CLI — the `android` agent binary from
+# https://developer.android.com/tools/agents/android-cli . The download
+# itself is gated on the developer.android.com download page (device
+# detection), so the script only verifies the binary is on PATH and
+# wires it into the project; it never blindly curls a binary onto the
+# host.
+readonly ANDROID_CLI_DOWNLOAD_URL="https://developer.android.com/tools/agents"
+readonly ANDROID_CLI_DOCS_URL="https://developer.android.com/tools/agents/android-cli"
+readonly ANDROID_SKILLS_DOCS_URL="https://developer.android.com/tools/agents/android-skills"
+
 # ---------- output helpers -------------------------------------------------
 
 if [[ -t 1 ]]; then
@@ -51,6 +62,7 @@ note()  { printf "  %s%s%s\n" "$DIM" "$1" "$RESET"; }
 CHECK_ONLY=0
 INSTALL_APK=0
 CREATE_AVD=0
+WIRE_ANDROID_CLI=0
 
 usage() {
     sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'
@@ -62,6 +74,7 @@ while [[ $# -gt 0 ]]; do
         --check)          CHECK_ONLY=1 ;;
         --install-apk)    INSTALL_APK=1 ;;
         --avd)            CREATE_AVD=1 ;;
+        --android-cli)    WIRE_ANDROID_CLI=1 ;;
         *) fail "Unknown flag: $1"; usage; exit 2 ;;
     esac
     shift
@@ -197,6 +210,42 @@ if (( CREATE_AVD )); then
     fi
 fi
 
+# ---------- Android CLI + Agent Skills -----------------------------------
+
+if (( WIRE_ANDROID_CLI )); then
+    step "Android CLI (developer.android.com/tools/agents/android-cli)"
+    if command -v android >/dev/null 2>&1; then
+        ANDROID_BIN="$(command -v android)"
+        ok "android CLI: $ANDROID_BIN"
+        note "Running \`android init\` (idempotent)…"
+        # `android init` writes ~/.androidrc; safe to re-run on every setup.
+        android init >/dev/null 2>&1 || warn "android init returned non-zero (already initialised?)"
+        note "Active SDK info:"
+        android info 2>&1 | sed 's/^/    /' || true
+        note ""
+        note "Skill catalog (.skills/ at the repo root):"
+        if [[ -d ".skills" ]]; then
+            find .skills -mindepth 2 -maxdepth 2 -name SKILL.md -print | \
+                while read -r skill; do
+                    skill_dir="$(dirname "$skill" | sed 's|^\./||')"
+                    printf "    %s\n" "$skill_dir"
+                done
+        else
+            warn "No .skills/ directory at the repo root."
+        fi
+        note ""
+        note "Browse the Google-curated catalog:  android skills list"
+        note "Install a remote skill:             android skills add --skill <name>"
+    else
+        warn "android CLI not found on PATH."
+        note "Download it from $ANDROID_CLI_DOWNLOAD_URL and re-run with --android-cli."
+        note "Once on PATH, the script will run \`android init\` and surface the"
+        note "\`.skills/\` catalog that ships in this repo."
+        note "Docs:   $ANDROID_CLI_DOCS_URL"
+        note "Skills: $ANDROID_SKILLS_DOCS_URL"
+    fi
+fi
+
 # ---------- build --------------------------------------------------------
 
 step "Building debug APK"
@@ -225,3 +274,6 @@ note "Run unit tests:                   ./gradlew :app:testDebugUnitTest"
 note "Run instrumentation tests:        ./gradlew :app:connectedDebugAndroidTest"
 note "Pull the App Functions schema:    adb shell pm path com.umain.io2026"
 note "Compose stability snapshot:       ./gradlew :app:debugStabilityDump"
+note "Wire the Android agent CLI:       ./setup.sh --android-cli"
+note "  Docs: $ANDROID_CLI_DOCS_URL"
+note "  Skills: $ANDROID_SKILLS_DOCS_URL"
