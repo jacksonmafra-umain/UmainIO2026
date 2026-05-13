@@ -173,6 +173,54 @@ The two `uses-feature` flags in the manifest (`automotive` and
 still work. The service is dormant on a phone without a paired car —
 the code is on the classpath ready to ship.
 
+## Compose Remote — rewards tier badge
+
+The Rewards tab header is rendered with **Compose Remote**
+(`androidx.compose.remote:remote-creation-compose` +
+`androidx.compose.remote:remote-player-view` 1.0.0-alpha010). The pipeline
+has three steps:
+
+1. **Author.**
+   [`RewardsBadgeRemoteDoc`](../app/src/main/java/com/umain/io2026/platform/remote/RewardsBadgeRemoteDoc.kt)
+   is a `@RemoteComposable` that describes the badge with the creation
+   DSL — `RemoteBox`, `RemoteColumn`, `RemoteText`, `RemoteModifier`,
+   `RemoteColor`, `.rs` / `.rdp` extensions. Nodes inside this function
+   must come from `androidx.compose.remote.creation.compose.*`; mixing
+   in regular `androidx.compose.foundation.*` nodes is a compile-time
+   applier mismatch.
+
+2. **Capture.**
+   [`RewardsBadge`](../app/src/main/java/com/umain/io2026/platform/remote/RewardsBadge.kt)
+   calls `rememberRemoteDocument { RewardsBadgeRemoteDoc(...) }` from
+   `remote-creation-compose`. That helper spins up a `Recomposer` against
+   an internal virtual display, walks the `@RemoteComposable` tree once
+   per parameter change, encodes the tree to a portable byte buffer and
+   parses it back into a `CoreDocument`. The returned
+   `MutableState<CoreDocument?>` is `null` until the capture lands; the
+   host draws a fixed-size empty `Box` in the meantime so the surrounding
+   `LazyColumn` doesn't reflow when the badge arrives.
+
+3. **Play.** Once the document is non-null we wrap it in
+   `androidx.compose.remote.player.core.RemoteDocument(coreDocument)` and
+   hand it to a `RemoteComposePlayer` View via `AndroidView`. The same
+   bytes could be sent to any other player implementation — a Wear face,
+   an Android Auto cluster, a `RemoteViews`-backed widget host. We render
+   on-device so the round-trip is visible end to end.
+
+`remote-player-compose`'s `RemoteDocumentPlayer` is the official Compose
+wrapper for the View-side player, but in 1.0.0-alpha010 the whole
+artifact is `@RestrictTo(LIBRARY_GROUP)`. The View-side
+`RemoteComposePlayer.setDocument(RemoteDocument)` call is fully public,
+so the badge stays under the project's lint baseline. When the Compose
+wrapper graduates the host shrinks to a single `RemoteDocumentPlayer(...)`
+call.
+
+The Compose Remote compiler plugin currently emits two
+`Calling a UI Composable …` warnings for the `Box` / `AndroidView` calls
+inside `RewardsBadge` — a known false positive from the applier
+inference. Suppressed in the KDoc but not in the file; left as warnings
+so the upstream fix is easy to spot.
+
 ## ConstraintLayout — `ProfileHeader`
 
 The drawer header is the only place in the showcase where Compose's
