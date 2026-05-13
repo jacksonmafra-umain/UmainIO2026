@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -56,7 +57,10 @@ import kotlin.math.absoluteValue
  */
 @Composable
 @TraceRecomposition(tag = "MobileCodeScreen")
-fun MobileCodeScreen(modifier: Modifier = Modifier) {
+fun MobileCodeScreen(
+    modifier: Modifier = Modifier,
+    header: @Composable () -> Unit = {},
+) {
     val user by UserRepository.currentUser.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val identifier = user?.id ?: "guest"
@@ -64,6 +68,7 @@ fun MobileCodeScreen(modifier: Modifier = Modifier) {
         identifier = identifier,
         modifier = modifier,
         onShare = { ShareCenter.shareMobileCode(context, identifier) },
+        header = header,
     )
 }
 
@@ -73,22 +78,23 @@ fun MobileCodeScreenContent(
     identifier: String,
     modifier: Modifier = Modifier,
     onShare: () -> Unit = {},
+    header: @Composable () -> Unit = {},
 ) {
-    Box(
+    // Title bar + QR canvas + share button all live inside a single
+    // Column-with-verticalScroll so the yellow header scrolls off in
+    // landscape and the share button stays reachable.
+    Column(
         modifier = modifier
             .fillMaxSize()
-            .background(UmainColors.SurfaceBottomLayer),
+            .background(UmainColors.SurfaceBottomLayer)
+            .verticalScroll(rememberScrollState()),
     ) {
+        header()
         Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
                 .background(UmainColors.SurfaceMainLayer)
-                // QR canvas alone is ~280dp tall — together with the title,
-                // body, id and share button the screen overflows the
-                // available height in landscape. Scrolling lets the user
-                // reach the share button regardless of orientation.
-                .verticalScroll(rememberScrollState())
                 .padding(UmainDimens.M),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
