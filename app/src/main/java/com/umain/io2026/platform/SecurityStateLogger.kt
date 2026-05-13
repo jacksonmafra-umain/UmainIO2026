@@ -45,6 +45,14 @@ object SecurityStateLogger {
      * `getString` accessor is preferred over the deprecated
      * `Bundle.get(key)`; an `Int` fallback is kept for forward-compat with
      * future numeric keys.
+     *
+     * Wrapped in a broad `try` because the call can fail with a
+     * `SecurityException` ("requires INTERACT_ACROSS_USERS_FULL or
+     * INTERACT_ACROSS_USERS to access user 0") when the app is running
+     * on a secondary user — most notably the Automotive OS car-user
+     * profile, where this code path runs without the signature-level
+     * cross-user permission. The SPL log is observational only, so we
+     * swallow the failure and keep `MainActivity.onCreate` going.
      */
     @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     private fun logPlatform(context: Context) {
@@ -52,7 +60,15 @@ object SecurityStateLogger {
             Log.w(TAG, "SecurityStateManager service unavailable")
             return
         }
-        val bundle = manager.globalSecurityState
+        val bundle = try {
+            manager.globalSecurityState
+        } catch (e: SecurityException) {
+            Log.w(TAG, "globalSecurityState requires cross-user permission on this profile — skipping", e)
+            return
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Unable to read globalSecurityState — skipping", e)
+            return
+        }
         val rendered = bundle.keySet().joinToString { key ->
             "$key=${bundle.getString(key) ?: bundle.getInt(key, Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }}"
         }
