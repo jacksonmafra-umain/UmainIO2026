@@ -122,6 +122,11 @@ Author a new one by creating a folder under `.skills/` with a
 instructions; the file is picked up automatically the next time the
 agent runs.
 
+See [`AGENT_SKILLS.md`](AGENT_SKILLS.md) for the usage companion —
+walkthroughs of each shipped skill with sample prompts, a
+ready-to-paste authoring recipe, and the flow that ties Skills to
+the App Functions surface the system assistant calls at runtime.
+
 ## Day-to-day `adb` recipes
 
 These are the shell incantations you'll reach for while iterating on

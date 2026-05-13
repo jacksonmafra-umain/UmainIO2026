@@ -43,6 +43,11 @@ provider, then return to the login screen and tap **Sign in**.
 - [`docs/SETUP.md`](docs/SETUP.md) — bring-up guide: toolchain matrix,
   `./setup.sh` reference, the Android CLI + Agent Skills install
   story, and a per-feature `adb` recipe sheet.
+- [`docs/AGENT_SKILLS.md`](docs/AGENT_SKILLS.md) — usage companion to
+  SETUP.md: how to actually drive the project through skills (each
+  shipped skill walked through with a real prompt), how to author
+  your own, and how Skills × App Functions × the Android CLI fit
+  together.
 - [`.skills/`](.skills/) — project-scoped Agent Skills (open-standard
   format) the Android CLI / Gemini CLI / Claude Code / Copilot all
   recognise.

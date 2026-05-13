@@ -61,3 +61,7 @@ References:
 - [Agent Skills specification](https://agentskills.io/specification)
 - [Android Skills guide](https://developer.android.com/tools/agents/android-skills)
 - [Catalog of community skills](https://goo.gle/android-skills)
+- [`docs/AGENT_SKILLS.md`](../docs/AGENT_SKILLS.md) — usage guide
+  with per-skill walkthroughs and an authoring recipe.
+- [`docs/SETUP.md`](../docs/SETUP.md) — Android CLI install + the
+  `./setup.sh --android-cli` wire-up step.
