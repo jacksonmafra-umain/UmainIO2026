@@ -8,10 +8,11 @@ every feature the showcase ships.
 ## TL;DR
 
 ```bash
-./setup.sh             # check toolchain, install missing SDK bits, build APK
-./setup.sh --avd       # …and create an API 37 google_apis x86_64 AVD
+./setup.sh                # check toolchain, install missing SDK bits, build APK
+./setup.sh --avd          # …and create an API 37 google_apis x86_64 AVD
 ./setup.sh --install-apk  # …and install the APK on a connected device
-./setup.sh --check     # toolchain check only, no installs / no build
+./setup.sh --android-cli  # …and wire the `android` agent CLI + skill catalog
+./setup.sh --check        # toolchain check only, no installs / no build
 ./setup.sh --help
 ```
 
@@ -56,6 +57,70 @@ build-tools version.
 6. **(Optional) Install** — with `--install-apk`, `./gradlew
    :app:installDebug` against the connected device + a hint to launch
    the activity. Skipped when no device is plugged in.
+
+## Android CLI + agent skills
+
+Google's [Android CLI](https://developer.android.com/tools/agents/android-cli)
+(the `android` binary, v0.7 onwards) is the agent-driven front-door
+for Android development — it ships `android init`, `android info`,
+and `android skills add / list` for managing
+[Android Skills](https://developer.android.com/tools/agents/android-skills)
+that follow the [Agent Skills open standard](https://agentskills.io).
+
+### Install
+
+Download the binary from
+<https://developer.android.com/tools/agents> (device-gated; pick the
+build for your OS) and put it on `PATH`. Verify:
+
+```bash
+which android
+android info
+```
+
+The CLI's config lives at `~/.androidrc` (macOS / Linux) or
+`%USERPROFILE%\.androidrc` (Windows).
+
+### Wire it into this project
+
+```bash
+./setup.sh --android-cli
+```
+
+The script:
+- Checks whether `android` is on `PATH`.
+- Runs `android init` (idempotent — safe to re-run) so `~/.androidrc`
+  is initialised.
+- Prints `android info` plus the local `.skills/` catalog that ships
+  with this repo.
+- If `android` isn't installed yet, prints the download URL and the
+  matching docs without trying to curl a binary onto your host.
+
+### Skills layout
+
+`.skills/` at the repo root holds project-scoped skills in the
+[Agent Skills open-standard layout](https://agentskills.io/specification):
+each subfolder contains a `SKILL.md` file with YAML frontmatter
+(`name`, `description`) plus the procedure the agent follows when the
+skill triggers. The same files are read by every skills-compatible
+agent — Android CLI, Gemini CLI, Claude Code, Copilot, Codex, Cursor.
+
+Skills shipped today (see [`.skills/README.md`](../.skills/README.md)):
+
+- `android-toolchain-check` — wraps `./setup.sh --check`.
+- `android-build` — runs `./gradlew :app:assembleDebug` with the
+  project's known false-positive guidance.
+- `android-install` — sideloads + launches on a device or emulator.
+- `android-appfunctions-schema` — pulls
+  `assets/umain_app_functions.xml` out of the installed APK and
+  pretty-prints.
+- `android-widget-refresh` — kicks the AppWidget host into re-binding
+  the rewards + order-tracking widgets.
+
+Author a new one by creating a folder under `.skills/` with a
+`SKILL.md` containing just two front-matter fields and your
+instructions; the file is picked up automatically the next time the
+agent runs.
 
 ## Day-to-day `adb` recipes
 

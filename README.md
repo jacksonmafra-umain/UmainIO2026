@@ -41,7 +41,11 @@ provider, then return to the login screen and tap **Sign in**.
 ## Docs
 
 - [`docs/SETUP.md`](docs/SETUP.md) — bring-up guide: toolchain matrix,
-  `./setup.sh` reference, and a per-feature `adb` recipe sheet.
+  `./setup.sh` reference, the Android CLI + Agent Skills install
+  story, and a per-feature `adb` recipe sheet.
+- [`.skills/`](.skills/) — project-scoped Agent Skills (open-standard
+  format) the Android CLI / Gemini CLI / Claude Code / Copilot all
+  recognise.
 - [`docs/FLOW.md`](docs/FLOW.md) — end-to-end user flow and how state moves
   between screens.
 - [`docs/RESOURCES.md`](docs/RESOURCES.md) — exhaustive list of every Android
