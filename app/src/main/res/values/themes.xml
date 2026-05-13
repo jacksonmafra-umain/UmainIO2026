@@ -18,11 +18,12 @@
     </style>
 
     <!--
-        Splash theme: gold background + dark logo, swapped to
-        `Theme.UmainIO2026` when the Compose UI is ready.
+        Splash theme: WcDonald's red background that matches the
+        adaptive launcher icon, swapped to `Theme.UmainIO2026` when the
+        Compose UI is ready.
     -->
     <style name="Theme.UmainIO2026.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/brand_gold</item>
+        <item name="windowSplashScreenBackground">@color/brand_red</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="postSplashScreenTheme">@style/Theme.UmainIO2026</item>
     </style>
