@@ -62,7 +62,19 @@ fun MenuScreen(
     )
 }
 
-/** Stateless body of the menu tab. */
+/**
+ * Stateless body of the menu tab.
+ *
+ * Renders the FTU empty state (when [locationEnabled] is false) or the
+ * catalog of menu items inside a single `Column.verticalScroll`. The
+ * [header] slot is rendered as the first child of the scrolling Column
+ * so the yellow title bar scrolls off in landscape together with the
+ * content.
+ *
+ * A [PredictiveBackHandler] is active while [locationEnabled] is true:
+ * the gesture progress drives a `graphicsLayer` peel on the white
+ * panel; committing the gesture calls [onExitCatalog].
+ */
 @Composable
 fun MenuScreenContent(
     locationEnabled: Boolean,
@@ -71,11 +83,6 @@ fun MenuScreenContent(
     modifier: Modifier = Modifier,
     header: @Composable () -> Unit = {},
 ) {
-    // Predictive Back showcase. When the user is inside the catalog and
-    // gestures back from the screen edge, peel the catalog away with the
-    // gesture progress driving the scale + translation; if the gesture
-    // commits we hand control back to the FTU empty state by calling
-    // [onExitCatalog].
     val peelProgress = remember { mutableFloatStateOf(0f) }
     PredictiveBackHandler(enabled = locationEnabled) { progressFlow ->
         try {
@@ -84,7 +91,6 @@ fun MenuScreenContent(
             }
             onExitCatalog()
         } catch (_: kotlinx.coroutines.CancellationException) {
-            // Gesture cancelled mid-swipe — snap back.
         } finally {
             peelProgress.floatValue = 0f
         }
@@ -96,9 +102,6 @@ fun MenuScreenContent(
             .background(UmainColors.SurfaceBottomLayer),
     ) {
         if (!locationEnabled) {
-            // FTU branch — title bar + rounded white panel + empty state all
-            // scroll together so the user can pull the yellow header off in
-            // landscape and still reach every CTA.
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -124,18 +127,6 @@ fun MenuScreenContent(
                 }
             }
         } else {
-            // Catalog branch — the title bar scrolls along with the
-            // chips and the menu cards in non-Book posture, just like
-            // the FTU branch above. Book posture (foldable open with
-            // vertical hinge) keeps the title bar pinned because both
-            // panes have plenty of width and an extra vertical scroll
-            // would feel out of place between the two pages.
-            //
-            // The predictive-back peel transform is applied directly on
-            // the catalog Column inside [MenuCatalog]; wrapping the
-            // scrollable Column in an outer Box would put a layer
-            // between the inputs and the scroll state and breaks the
-            // scroll on certain devices.
             MenuCatalog(
                 header = header,
                 peelProgress = peelProgress.floatValue,
@@ -145,6 +136,24 @@ fun MenuScreenContent(
     }
 }
 
+/**
+ * Single-axis catalog layout: title bar + chips + a two-per-row Column
+ * of menu items inside one `verticalScroll`. The catalog has ~10-30
+ * items per category so a non-lazy Column is acceptable — and it
+ * side-steps the LazyVerticalGrid-inside-verticalScroll prohibition,
+ * which was the only structure that reliably carried the title bar
+ * with the scroll on every device.
+ *
+ * The predictive-back peel transform is applied via `graphicsLayer` on
+ * the inner rounded panel only, not on the outer scrollable Column —
+ * stacking `graphicsLayer` on the same Column as `verticalScroll`
+ * blocked the title bar from scrolling on some devices.
+ *
+ * @param header Composable rendered as the first scrolling child;
+ *   typically the screen's title bar.
+ * @param peelProgress Predictive-back gesture progress 0..1, owned by
+ *   [MenuScreenContent]'s `PredictiveBackHandler`.
+ */
 @Composable
 private fun MenuCatalog(
     header: @Composable () -> Unit,
@@ -154,25 +163,12 @@ private fun MenuCatalog(
     var selectedCategory by remember { mutableStateOf(FakeMenuRepository.categories.first()) }
     val items = FakeMenuRepository.forCategory(selectedCategory.id)
 
-    // A single Column + verticalScroll carries the entire catalog so
-    // the title bar scrolls with the chips and the menu cards in every
-    // posture and on every device. The earlier Book-posture branch
-    // pinned the title bar above a dual-pane rail/grid layout, which
-    // some flip-style foldables and emulators were falling into even
-    // on regular landscape phones — the inconsistency outweighed the
-    // foldable flourish, so the dual pane was dropped.
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
     ) {
         header()
-        // The predictive-back peel transform lives on the rounded
-        // white panel rather than the outer scrollable Column —
-        // applying `graphicsLayer` to the verticalScroll modifier
-        // chain blocked the title bar from scrolling on some devices.
-        // The yellow title bar is edge-to-edge, so only the panel
-        // visually needs to peel during a back gesture.
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -193,10 +189,6 @@ private fun MenuCatalog(
                 selected = selectedCategory,
                 onSelect = { selectedCategory = it },
             )
-            // Render the menu items two-per-row in a non-lazy Column.
-            // The catalog has ~10-30 items per category — non-lazy is
-            // acceptable for a showcase and side-steps the
-            // LazyVerticalGrid-inside-verticalScroll prohibition.
             items.chunked(2).forEach { row ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -208,8 +200,6 @@ private fun MenuCatalog(
                         }
                     }
                     if (row.size == 1) {
-                        // Pad the last row so a lone item doesn't
-                        // stretch to fill the full width.
                         Spacer(modifier = Modifier.weight(1f))
                     }
                 }
