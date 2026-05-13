@@ -10,6 +10,60 @@ Some context on why I started this: I needed to render the same little badge on 
 
 Enter Compose Remote. It is, roughly, "describe a Compose tree, serialise it to bytes, render those bytes anywhere a Compose Remote player exists." It's still in alpha (1.0.0-alpha010 as of writing), the API surface jumps around between releases, and the official Compose wrapper is `@RestrictTo(LIBRARY_GROUP)` for now. I shipped it anyway. Here's how it went.
 
+## A different paradigm for server-driven UI
+
+Before we dive into the code, it's worth zooming out for a second.
+Jaewoong Eum wrote a great
+[ProAndroidDev piece on this in November](https://proandroiddev.com/remotecompose-another-paradigm-for-server-driven-ui-in-jetpack-compose-92186619ba8f)
+that frames Compose Remote really crisply, and I'm going to lean on
+his framing for the rest of this section.
+
+The classic server-driven UI playbook on Android has always been one
+of three things:
+
+- **JSON / DSL on the wire** (Epoxy, Shopify-style component trees).
+  Easy to author, but the expressiveness ceiling is low — custom
+  Canvas, real animations, gesture-driven effects all bottom out
+  against the schema.
+- **WebView**. Maximum expressiveness, maximum cost — process
+  isolation, gesture conflicts, font / theme drift, memory pressure.
+- **Pre-built component schemas** (App Functions–style typed UI,
+  Slack-style Block Kit). Great for forms; awkward for anything that
+  needs to draw.
+
+Compose Remote sits somewhere else entirely. As Eum puts it, the
+trick is that the serialiser *intercepts drawing operations at the
+Canvas level* — it captures **what Compose would draw**, not **what
+Compose was written to express**. The wire format is a binary
+`RemoteComposeBuffer` made up of ~93 low-level operations: things
+like `DRAW_RECT`, `DRAW_TWEEN_PATH`, `DRAW_BITMAP`, plus state
+primitives (`FloatExpression`, `NamedVariable`, `TimeAttribute`) and
+interaction ops (`CLICK_AREA`, particle systems). The player on the
+other end doesn't need to know what a `RewardsBadge` is; it just
+needs to know how to execute those ~93 ops.
+
+The practical consequence: any UI you can build with the
+Compose-Remote DSL — custom canvas drawing, springs, particle
+systems, gesture handlers — ships as a byte array and renders with
+native performance on the other side. No schema synchronisation,
+no JSON-shaped subset of your design system, no WebView round-trip.
+
+Three constraints worth keeping in mind, though, that the article
+doesn't dwell on but you'll hit in practice:
+
+1. **The DSL is a subset of Compose.** No `LazyColumn`, no
+   `AndroidView`, no animation graph. You can express drawing and
+   state but not arbitrary tree composition — see the alpha source
+   tree for the canonical inventory.
+2. **The compiler plugin is the API contract.** `@RemoteComposable`
+   and `RemoteModifier` look like normal Compose; they aren't. The
+   applier mismatch is enforced at compile time.
+3. **The player surface is still alpha-restricted.** The Compose
+   wrapper is `@RestrictTo(LIBRARY_GROUP)` in 1.0.0-alpha010, which
+   is what forces the `AndroidView` workaround later in this post.
+
+With that mental model loaded, on to the code.
+
 ## Two halves: creation and player
 
 You import two artifact groups:
@@ -201,6 +255,7 @@ For now, it's a fun showcase to wire up and a great way to feel like you've ship
 
 - [The Android Show: Developers' Cut 2026](https://android-developers.googleblog.com/2026/05/the-android-show-developers-cut-2026.html) — the source of my recent existential dread.
 - [Latest Android Updates](https://developer.android.com/latest-updates) — where the official stuff lives.
+- [Jaewoong Eum — *RemoteCompose: another paradigm for server-driven UI in Jetpack Compose*](https://proandroiddev.com/remotecompose-another-paradigm-for-server-driven-ui-in-jetpack-compose-92186619ba8f) (ProAndroidDev, Nov 2025) — the framing the "A different paradigm" section above leans on, with deeper dives into the ~93 operations and the JSON / WebView comparisons.
 - [Source tree](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/remote/) — start here for any deep dive.
 - [`CaptureRemoteDocument.kt`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/remote/remote-creation-compose/src/main/java/androidx/compose/remote/creation/compose/capture/CaptureRemoteDocument.kt) — the canonical "capture a single document" entry point.
 - [`RotateSample.kt`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:compose/remote/remote-creation-compose/samples/src/main/java/androidx/compose/remote/creation/compose/samples/RotateSample.kt) — the smallest possible RemoteCompose tree.
