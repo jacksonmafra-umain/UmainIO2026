@@ -12,12 +12,12 @@ import androidx.compose.ui.graphics.Color
  * shadow.
  */
 object UmainColors {
-    val Gold400 = Color(0xFFFFBC0D)
+    val Gold400 = Color(0xFFFFC72C)
     val OrangeDark400 = Color(0xFFEC9D47)
     val Green400 = Color(0xFF9CC93A)
     val BrownWarm700 = Color(0xFF73371F)
     val Tan200 = Color(0xFFEDC8A3)
-    val Red500 = Color(0xFFDB0007)
+    val Red500 = Color(0xFFDA291C)
 
     val Neutral00 = Color(0xFFFFFFFF)
     val Neutral05 = Color(0xFFADADAD)
@@ -38,7 +38,7 @@ object UmainColors {
     val BorderButtonSecondary = Color(0xFFD6D6D6)
     val BorderDarkModeOnly = Color(0x00FFFFFF)
 
-    val FillButtonPrimary = Color(0xFFFFBC0D)
+    val FillButtonPrimary = Color(0xFFFFC72C)
     val FillButtonSecondary = Color(0xFFF1F1F1)
     val FillConstantDark = Color(0xFF292929)
 

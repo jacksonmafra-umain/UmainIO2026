@@ -25,7 +25,7 @@
     <!-- Cheese (yellow drips) -->
     <path
         android:pathData="M22,100 L178,100 L178,108 C166,108 162,114 156,114 C150,114 146,108 138,108 C130,108 126,114 120,114 C114,114 110,108 102,108 C94,108 90,114 84,114 C78,114 74,108 66,108 C58,108 54,114 48,114 C42,114 38,108 22,108 Z"
-        android:fillColor="#FFBC0D" />
+        android:fillColor="#FFC72C" />
 
     <!-- Middle bun -->
     <path
