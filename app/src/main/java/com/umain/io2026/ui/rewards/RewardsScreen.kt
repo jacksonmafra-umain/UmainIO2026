@@ -7,15 +7,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,7 +48,10 @@ import com.umain.io2026.ui.theme.UmainIO2026Theme
  */
 @Composable
 @TraceRecomposition(tag = "RewardsScreen")
-fun RewardsScreen(modifier: Modifier = Modifier) {
+fun RewardsScreen(
+    modifier: Modifier = Modifier,
+    header: @Composable () -> Unit = {},
+) {
     val user by UserRepository.currentUser.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val points = user?.loyaltyPoints ?: 0
@@ -75,6 +77,7 @@ fun RewardsScreen(modifier: Modifier = Modifier) {
     RewardsScreenContent(
         points = points,
         onNotifyProgress = onNotifyProgress,
+        header = header,
         modifier = modifier,
     )
 }
@@ -85,21 +88,26 @@ fun RewardsScreenContent(
     points: Int,
     modifier: Modifier = Modifier,
     onNotifyProgress: () -> Unit = {},
+    header: @Composable () -> Unit = {},
 ) {
-    Box(
+    // Title bar + rounded white panel + reward rows all live inside a
+    // single Column-with-verticalScroll so the whole page scrolls — the
+    // title bar is no longer pinned by the Scaffold and now scrolls off
+    // in landscape. The reward catalogue is small enough that a non-lazy
+    // Column is fine; switching to LazyColumn would prevent the nested
+    // verticalScroll.
+    Column(
         modifier = modifier
             .fillMaxSize()
-            .background(UmainColors.SurfaceBottomLayer),
+            .background(UmainColors.SurfaceBottomLayer)
+            .verticalScroll(rememberScrollState()),
     ) {
-        // Header + CTA + reward rows live inside a single LazyColumn so the
-        // whole page scrolls in landscape (otherwise the points header and
-        // the "Notify me" button stay pinned and steal the room the list
-        // needs to render its first row).
+        header()
         RewardsList(
             points = points,
             onNotifyProgress = onNotifyProgress,
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
                 .background(UmainColors.SurfaceMainLayer),
         )
@@ -164,56 +172,44 @@ private fun RewardsList(
 ) {
     val (redeemable, locked) = FakeRewardsRepository.rewards.partition { it.pointsCost <= points }
 
-    LazyColumn(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(
-            horizontal = UmainDimens.M,
-            vertical = UmainDimens.M,
-        ),
+    Column(
+        modifier = modifier.padding(horizontal = UmainDimens.M, vertical = UmainDimens.M),
         verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
     ) {
-        item("rewards-badge") {
-            // Authored with the Compose Remote DSL and played back through
-            // the View-side `RemoteComposePlayer`. The same byte buffer
-            // could ship to a Wear face or Auto cluster — the showcase
-            // renders it on-device so the round-trip is visible.
-            val (tier, accent) = tierAndAccent(points)
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = androidx.compose.ui.Alignment.Center,
-            ) {
-                RewardsBadge(tier = tier, points = points, accent = accent)
-            }
+        // Authored with the Compose Remote DSL and played back through the
+        // View-side `RemoteComposePlayer`. The same byte buffer could ship
+        // to a Wear face or Auto cluster — the showcase renders it
+        // on-device so the round-trip is visible.
+        val (tier, accent) = tierAndAccent(points)
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = androidx.compose.ui.Alignment.Center,
+        ) {
+            RewardsBadge(tier = tier, points = points, accent = accent)
         }
-        item("rewards-header") {
-            Column(verticalArrangement = Arrangement.spacedBy(UmainDimens.S)) {
-                Spacer(modifier = Modifier.height(UmainDimens.S))
-                RewardsHeader(points = points)
-                SecondaryButton(
-                    label = "Notify me when I level up",
-                    onClick = onNotifyProgress,
-                )
-            }
-        }
+
+        Spacer(modifier = Modifier.height(UmainDimens.S))
+        RewardsHeader(points = points)
+        SecondaryButton(
+            label = "Notify me when I level up",
+            onClick = onNotifyProgress,
+        )
+
         if (redeemable.isNotEmpty()) {
-            item("redeemable-header") {
-                Text(
-                    text = "Ready to redeem",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = UmainColors.TextHighEmphasis,
-                )
-            }
-            items(redeemable, key = { it.id }) { reward -> RewardRow(reward = reward, unlocked = true) }
+            Text(
+                text = "Ready to redeem",
+                style = MaterialTheme.typography.titleLarge,
+                color = UmainColors.TextHighEmphasis,
+            )
+            redeemable.forEach { reward -> RewardRow(reward = reward, unlocked = true) }
         }
         if (locked.isNotEmpty()) {
-            item("locked-header") {
-                Text(
-                    text = "Earn more to unlock",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = UmainColors.TextHighEmphasis,
-                )
-            }
-            items(locked, key = { it.id }) { reward -> RewardRow(reward = reward, unlocked = false) }
+            Text(
+                text = "Earn more to unlock",
+                style = MaterialTheme.typography.titleLarge,
+                color = UmainColors.TextHighEmphasis,
+            )
+            locked.forEach { reward -> RewardRow(reward = reward, unlocked = false) }
         }
     }
 }
