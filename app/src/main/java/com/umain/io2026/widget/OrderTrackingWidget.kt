@@ -2,6 +2,7 @@ package com.umain.io2026.widget
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -16,6 +17,7 @@ import androidx.glance.LocalContext
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.LinearProgressIndicator
+import com.airbnb.lottie.LottieCompositionFactory
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
@@ -62,12 +64,24 @@ class OrderTrackingWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         OrderTrackingRepository.bootstrap(context)
+        // Parse the .lottie file once per widget session — the composition
+        // is reused for every frame the renderer hands back.
+        val composition = LottieCompositionFactory
+            .fromRawResSync(context, R.raw.track)
+            .value
+        val frameSizePx = (FRAME_DP * context.resources.displayMetrics.density).toInt()
         provideContent {
             val stage by OrderTrackingRepository.currentStage.collectAsState()
-            OrderTrackingWidgetBody(stage = stage)
+            val lottieFrame = composition?.let {
+                LottieFrameRenderer.render(it, stage.progressFraction(), frameSizePx)
+            }
+            OrderTrackingWidgetBody(stage = stage, lottieFrame = lottieFrame)
         }
     }
 }
+
+/** Logical edge length of the Lottie frame painted next to the title. */
+private const val FRAME_DP = 56
 
 private val SurfaceTop = Color(0xFFFFFFFF)
 private val SurfaceCardAccent = Color(0xFFFFBC0D)
@@ -84,7 +98,7 @@ private val InkMuted = Color(0xFF606060)
  * percent-complete caption.
  */
 @Composable
-internal fun OrderTrackingWidgetBody(stage: OrderStage?) {
+internal fun OrderTrackingWidgetBody(stage: OrderStage?, lottieFrame: Bitmap? = null) {
     val openAppAction = actionStartActivity(
         Intent(LocalContext.current, MainActivity::class.java),
     )
@@ -103,11 +117,19 @@ internal fun OrderTrackingWidgetBody(stage: OrderStage?) {
             modifier = GlanceModifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Image(
-                provider = ImageProvider(stage.iconRes()),
-                contentDescription = null,
-                modifier = GlanceModifier.size(28.dp),
-            )
+            if (lottieFrame != null) {
+                Image(
+                    provider = ImageProvider(lottieFrame),
+                    contentDescription = null,
+                    modifier = GlanceModifier.size(FRAME_DP.dp),
+                )
+            } else {
+                Image(
+                    provider = ImageProvider(stage.iconRes()),
+                    contentDescription = null,
+                    modifier = GlanceModifier.size(28.dp),
+                )
+            }
             Spacer(modifier = GlanceModifier.width(8.dp))
             Text(
                 text = "Order tracking",
@@ -193,6 +215,15 @@ private fun OrderStage?.iconRes(): Int = when (this) {
     OrderStage.OutForDelivery -> R.drawable.ic_arches
     OrderStage.Delivered -> R.drawable.ic_arches
 }
+
+/**
+ * Maps [OrderStage] to the Lottie timeline fraction shown in both the
+ * widget still frame and the in-app tile's paused composition. Stays
+ * `0f` when there is no active order so the empty-state frame is the
+ * animation's starting pose.
+ */
+internal fun OrderStage?.progressFraction(): Float =
+    if (this == null) 0f else progressPercent / 100f
 
 private fun OrderStage.headline(): String = when (this) {
     OrderStage.Received -> "Received"
