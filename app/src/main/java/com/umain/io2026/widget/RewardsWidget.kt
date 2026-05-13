@@ -12,6 +12,7 @@ import androidx.glance.GlanceModifier
 import androidx.glance.LocalContext
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
@@ -37,6 +38,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.umain.io2026.MainActivity
 import com.umain.io2026.data.UserRepository
+import com.umain.io2026.data.model.RewardTier
 import com.umain.io2026.data.model.User
 
 /**
@@ -119,8 +121,54 @@ internal fun RewardsWidgetBody(user: User?) {
                 fontSize = 12.sp,
             ),
         )
-        Spacer(modifier = GlanceModifier.height(12.dp))
-        if (user != null) EarnMorePill()
+        if (user != null) {
+            Spacer(modifier = GlanceModifier.height(10.dp))
+            TierProgress(points = user.loyaltyPoints)
+            Spacer(modifier = GlanceModifier.height(10.dp))
+            EarnMorePill()
+        } else {
+            Spacer(modifier = GlanceModifier.height(12.dp))
+        }
+    }
+}
+
+/**
+ * Linear progress bar showing how far the user has climbed inside their
+ * current tier. Glance translates this into a `ProgressBar` RemoteView,
+ * so the host animates the fill on every snapshot refresh.
+ *
+ * The fraction is `(points - previous tier threshold) / (next tier
+ * threshold - previous tier threshold)`. At top tier the bar is full
+ * and the label reads "Top tier".
+ */
+@Composable
+private fun TierProgress(points: Int) {
+    val tiers = RewardTier.values()
+    val nextTier = tiers.firstOrNull { it.threshold > points }
+    val previous = tiers.lastOrNull { it.threshold <= points }?.threshold ?: 0
+    val progress = if (nextTier == null) {
+        1f
+    } else {
+        ((points - previous).toFloat() / (nextTier.threshold - previous)).coerceIn(0f, 1f)
+    }
+    val caption = nextTier?.let { "${it.threshold - points} pts to ${it.name}" } ?: "Top tier"
+
+    Column(modifier = GlanceModifier.fillMaxWidth()) {
+        LinearProgressIndicator(
+            progress = progress,
+            modifier = GlanceModifier.fillMaxWidth().height(6.dp),
+            color = ColorProvider(InkDark),
+            backgroundColor = ColorProvider(InkLight),
+        )
+        Spacer(modifier = GlanceModifier.height(4.dp))
+        Text(
+            text = caption,
+            style = TextStyle(
+                color = ColorProvider(InkDark),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+            ),
+        )
     }
 }
 
