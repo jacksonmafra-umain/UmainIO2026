@@ -120,7 +120,7 @@ fun LoginScreen(
  * Stateless body of the login screen. Each preview drives this with a static
  * snapshot so neither Credential Manager nor a ViewModel is needed.
  *
- * The Big Mac illustration is 200dp tall and the empty state stacks
+ * The Big Wac illustration is 200dp tall and the empty state stacks
  * title + body + two CTAs on top of it, overflowing the available
  * height in landscape. The Column is wrapped in `verticalScroll` so
  * every action stays reachable.
@@ -147,7 +147,7 @@ fun LoginScreenContent(
             verticalArrangement = Arrangement.Center,
         ) {
             UmainEmptyState(
-                illustrationRes = R.drawable.illustration_big_mac,
+                illustrationRes = R.drawable.illustration_big_wac,
                 title = "Welcome to Umain",
                 body = "Sign in with a saved credential to pick up where you left off.",
                 primaryAction = ButtonSpec(label = "Sign in", onClick = onSignIn),

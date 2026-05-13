@@ -102,7 +102,7 @@ data class ButtonSpec(
 private fun UmainEmptyStatePreview() {
     UmainIO2026Theme {
         UmainEmptyState(
-            illustrationRes = R.drawable.illustration_big_mac,
+            illustrationRes = R.drawable.illustration_big_wac,
             title = "Start your order",
             body = "Select a restaurant or delivery address to get started. " +
                 "Turn on location to find the nearest one.",
@@ -117,7 +117,7 @@ private fun UmainEmptyStatePreview() {
 private fun UmainEmptyStateSingleActionPreview() {
     UmainIO2026Theme {
         UmainEmptyState(
-            illustrationRes = R.drawable.illustration_big_mac,
+            illustrationRes = R.drawable.illustration_big_wac,
             title = "Welcome to Umain",
             body = "Sign in with a saved credential to pick up where you left off.",
             primaryAction = ButtonSpec(label = "Sign in", onClick = {}),

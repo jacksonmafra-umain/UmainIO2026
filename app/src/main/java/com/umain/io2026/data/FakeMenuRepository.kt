@@ -31,8 +31,8 @@ object FakeMenuRepository {
     val items: List<MenuItem> =
         listOf(
             MenuItem(
-                id = "big-mac",
-                name = "Big Mac",
+                id = "big-wac",
+                name = "Big Wac",
                 categoryId = "burgers",
                 priceCents = 599,
                 kcal = 540,
@@ -40,8 +40,8 @@ object FakeMenuRepository {
                 tagline = "Two patties, special sauce.",
             ),
             MenuItem(
-                id = "quarter-pounder",
-                name = "Quarter Pounder",
+                id = "quarter-wounder",
+                name = "Quarter Wounder",
                 categoryId = "burgers",
                 priceCents = 649,
                 kcal = 520,
@@ -49,8 +49,8 @@ object FakeMenuRepository {
                 tagline = "Fresh beef cooked when you order.",
             ),
             MenuItem(
-                id = "mcchicken",
-                name = "McChicken",
+                id = "wcchicken",
+                name = "WcChicken",
                 categoryId = "chicken",
                 priceCents = 399,
                 kcal = 410,
@@ -59,7 +59,7 @@ object FakeMenuRepository {
             ),
             MenuItem(
                 id = "chicken-nuggets-10",
-                name = "Chicken McNuggets 10pc",
+                name = "Chicken WcNuggets 10pc",
                 categoryId = "chicken",
                 priceCents = 549,
                 kcal = 440,
@@ -112,8 +112,8 @@ object FakeMenuRepository {
                 tagline = "Warm, cinnamon-spiced apples.",
             ),
             MenuItem(
-                id = "mc-flurry",
-                name = "Oreo McFlurry",
+                id = "wc-flurry",
+                name = "Oreo WcFlurry",
                 categoryId = "sweets",
                 priceCents = 399,
                 kcal = 510,
@@ -121,8 +121,8 @@ object FakeMenuRepository {
                 tagline = "Vanilla soft-serve, Oreo cookie bits.",
             ),
             MenuItem(
-                id = "egg-mcmuffin",
-                name = "Egg McMuffin",
+                id = "egg-wcmuffin",
+                name = "Egg WcMuffin",
                 categoryId = "breakfast",
                 priceCents = 349,
                 kcal = 310,
