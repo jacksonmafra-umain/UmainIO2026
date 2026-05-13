@@ -33,6 +33,11 @@ provider, then return to the login screen and tap **Sign in**.
   gate, MetricStyle, Live Updates), share, haptics, splash transition,
   folding posture, CoordinatorLayout, ConstraintLayout, Compose Remote
   rewards badge, Car App — how each works and where to reach them.
+- [`docs/blog/`](docs/blog) — long-form Medium-style write-ups from
+  the road:
+  [shipping Glance widgets in practice](docs/blog/glance-widgets-in-practice.md)
+  and
+  [a Compose Remote quickstart](docs/blog/compose-remote-quickstart.md).
 
 ## Build matrix
 
