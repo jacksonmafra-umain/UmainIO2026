@@ -13,6 +13,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.umain.io2026.auth.AuthViewModel
+import com.umain.io2026.data.OrderTrackingRepository
 import com.umain.io2026.data.UserRepository
 import com.umain.io2026.navigation.AppNavGraph
 import com.umain.io2026.platform.MobileCodeShortcut
@@ -70,6 +71,7 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
 
         UserRepository.bootstrap(applicationContext)
+        OrderTrackingRepository.bootstrap(applicationContext)
 
         MobileCodeShortcut.register(applicationContext)
         PerformanceProbe.log(applicationContext)

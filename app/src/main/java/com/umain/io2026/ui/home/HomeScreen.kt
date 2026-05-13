@@ -13,9 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -24,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.skydoves.compose.stability.runtime.TraceRecomposition
 import com.umain.io2026.data.FakeForYouRepository
+import com.umain.io2026.data.OrderTrackingRepository
 import com.umain.io2026.data.UserRepository
 import com.umain.io2026.data.model.ForYouCard
 import com.umain.io2026.platform.UmainNotifications
@@ -45,13 +43,16 @@ import com.umain.io2026.ui.theme.UmainIO2026Theme
  * when a state change inadvertently makes the whole feed recompose.
  *
  * Owns the Live-Update demo state: each tap of the tracker tile advances
- * `stage` to the next [OrderStage] and posts the matching notification.
- * The chain (Received → Cooking → Bagging → OutForDelivery → Delivered)
- * is collapsed onto a single notification id; the tap after Delivered
- * clears the entry. The tap is routed through
- * [rememberNotificationPermissionRequest] because
- * [UmainNotifications.postOrderTrackingLiveUpdate] silently no-ops
- * without `POST_NOTIFICATIONS` on API 33+.
+ * the current stage in [OrderTrackingRepository] and posts the matching
+ * notification. The chain (Received → Cooking → Bagging → OutForDelivery
+ * → Delivered) is collapsed onto a single notification id; the tap
+ * after Delivered clears the entry. Persisting the stage on
+ * [OrderTrackingRepository] lets the order-tracking widget read the same
+ * value and stay in sync with the in-app tile.
+ *
+ * The tap is routed through [rememberNotificationPermissionRequest]
+ * because [UmainNotifications.postOrderTrackingLiveUpdate] silently
+ * no-ops without `POST_NOTIFICATIONS` on API 33+.
  */
 @Composable
 @TraceRecomposition(tag = "HomeScreen")
@@ -60,9 +61,8 @@ fun HomeScreen(
     header: @Composable () -> Unit = {},
 ) {
     val user by UserRepository.currentUser.collectAsStateWithLifecycle()
+    val stage by OrderTrackingRepository.currentStage.collectAsStateWithLifecycle()
     val context = LocalContext.current
-
-    var stage by rememberSaveable { mutableStateOf<OrderStage?>(null) }
 
     val onAdvanceOrderStage = rememberNotificationPermissionRequest(
         onGranted = {
@@ -71,10 +71,11 @@ fun HomeScreen(
                 OrderStage.Delivered -> null
                 else -> OrderStage.values()[s.ordinal + 1]
             }
-            stage = next
             if (next != null) {
+                OrderTrackingRepository.advance(next)
                 UmainNotifications.postOrderTrackingLiveUpdate(context, next)
             } else {
+                OrderTrackingRepository.clear()
                 UmainNotifications.clearLiveUpdate(context)
             }
         },
