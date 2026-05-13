@@ -2,6 +2,7 @@ package com.umain.io2026.ui.main
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerValue
@@ -110,9 +111,9 @@ private fun CompactScaffold(
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        topBar = {
-            UmainTitleBar(title = selected.label, onProfileClick = onOpenDrawer)
-        },
+        // The title bar is no longer pinned in the Scaffold's topBar slot —
+        // it is rendered *inside* each screen's scrolling container so it
+        // scrolls off in landscape. See [DestinationHost.header].
         bottomBar = {
             UmainBottomTabBar(
                 destinations = TopLevelDestination.values().toList(),
@@ -120,11 +121,18 @@ private fun CompactScaffold(
                 onSelect = onSelect,
             )
         },
+        // The title bar (status-bar inset aware) and the bottom tab bar
+        // (navigation-bar inset aware) both handle their own system-bar
+        // padding, so the Scaffold itself should not consume the insets —
+        // otherwise the yellow title bar would not reach edge-to-edge under
+        // the status bar.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         DestinationHost(
             destination = selected,
             padding = padding,
+            onOpenDrawer = onOpenDrawer,
             modifier = Modifier.fillMaxSize(),
         )
     }
@@ -163,32 +171,42 @@ private fun ExpandedScaffold(
     ) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            topBar = {
-                UmainTitleBar(title = selected.label, onProfileClick = onOpenDrawer)
-            },
+            // Title bar lives inside each screen's scrolling container, not
+            // pinned by the Scaffold — matches the CompactScaffold above.
             containerColor = MaterialTheme.colorScheme.background,
         ) { padding ->
             DestinationHost(
                 destination = selected,
                 padding = padding,
+                onOpenDrawer = onOpenDrawer,
                 modifier = Modifier.fillMaxSize(),
             )
         }
     }
 }
 
+/**
+ * Dispatches to the screen Composable for the selected destination. The
+ * title bar is hoisted out of [Scaffold.topBar] and passed as a `header`
+ * slot so each screen can place it inside its own scrolling container —
+ * that's what lets the yellow header scroll off in landscape.
+ */
 @Composable
 private fun DestinationHost(
     destination: TopLevelDestination,
     padding: PaddingValues,
+    onOpenDrawer: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val header: @Composable () -> Unit = {
+        UmainTitleBar(title = destination.label, onProfileClick = onOpenDrawer)
+    }
     Box(modifier = modifier.padding(padding)) {
         when (destination) {
-            TopLevelDestination.ForYou -> HomeScreen()
-            TopLevelDestination.Menu -> MenuScreen()
-            TopLevelDestination.Rewards -> RewardsScreen()
-            TopLevelDestination.MobileCode -> MobileCodeScreen()
+            TopLevelDestination.ForYou -> HomeScreen(header = header)
+            TopLevelDestination.Menu -> MenuScreen(header = header)
+            TopLevelDestination.Rewards -> RewardsScreen(header = header)
+            TopLevelDestination.MobileCode -> MobileCodeScreen(header = header)
         }
     }
 }
