@@ -61,6 +61,12 @@ coroutines = "1.11.0"
 # Compose stability analyzer — skydoves
 stabilityAnalyzer = "0.7.4"
 
+# Lottie — Airbnb's player ships .lottie format support since 6.0.
+# The base `lottie` artifact is pulled transitively by lottie-compose
+# but exposed in the catalog so the widget can render still frames to
+# Bitmap via LottieDrawable.
+lottie = "6.7.1"
+
 # Testing
 junit = "4.13.2"
 junitVersion = "1.3.0"
@@ -104,6 +110,11 @@ androidx-glance-appwidget = { group = "androidx.glance", name = "glance-appwidge
 androidx-glance-material3 = { group = "androidx.glance", name = "glance-material3", version.ref = "glance" }
 androidx-glance-preview = { group = "androidx.glance", name = "glance-preview", version.ref = "glance" }
 androidx-glance-appwidget-preview = { group = "androidx.glance", name = "glance-appwidget-preview", version.ref = "glance" }
+
+# Lottie — `lottie-compose` for the in-app live animation, `lottie` for
+# offline bitmap rendering inside the RemoteViews-bound widget.
+lottie = { group = "com.airbnb.android", name = "lottie", version.ref = "lottie" }
+lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version.ref = "lottie" }
 
 # Jetpack WindowManager — folding posture / window-info on foldables
 androidx-window = { group = "androidx.window", name = "window", version.ref = "window" }

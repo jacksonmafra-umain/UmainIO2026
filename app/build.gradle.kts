@@ -131,6 +131,12 @@ dependencies {
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.material3)
 
+    // Lottie — `lottie-compose` for the live in-app animation and the base
+    // `lottie` artifact for rendering still frames into a Bitmap from the
+    // RemoteViews-bound order-tracking widget.
+    implementation(libs.lottie)
+    implementation(libs.lottie.compose)
+
     // Jetpack WindowManager — posture / fold-state aware adjustments.
     implementation(libs.androidx.window)
     implementation(libs.androidx.window.core)
