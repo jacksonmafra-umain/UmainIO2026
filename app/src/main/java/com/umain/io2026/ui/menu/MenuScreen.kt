@@ -136,28 +136,23 @@ fun MenuScreenContent(
                 }
             }
         } else {
-            // Catalog branch — the title bar is rendered as a full-span
-            // leading item inside the grid in non-Book posture so it can
-            // be scrolled off in landscape. Book posture (foldable open
-            // with vertical hinge) keeps the title bar pinned because
-            // both panes have plenty of width and an extra vertical scroll
+            // Catalog branch — the title bar scrolls along with the
+            // chips and the menu cards in non-Book posture, just like
+            // the FTU branch above. Book posture (foldable open with
+            // vertical hinge) keeps the title bar pinned because both
+            // panes have plenty of width and an extra vertical scroll
             // would feel out of place between the two pages.
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        val p = peelProgress.floatValue.coerceIn(0f, 1f)
-                        scaleX = 1f - p * 0.08f
-                        scaleY = 1f - p * 0.08f
-                        translationX = p * 64f
-                        alpha = 1f - p * 0.2f
-                    },
-            ) {
-                MenuCatalog(
-                    header = header,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+            //
+            // The predictive-back peel transform is applied directly on
+            // the catalog Column inside [MenuCatalog]; wrapping the
+            // scrollable Column in an outer Box would put a layer
+            // between the inputs and the scroll state and breaks the
+            // scroll on certain devices.
+            MenuCatalog(
+                header = header,
+                peelProgress = peelProgress.floatValue,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
 }
@@ -165,6 +160,7 @@ fun MenuScreenContent(
 @Composable
 private fun MenuCatalog(
     header: @Composable () -> Unit,
+    peelProgress: Float,
     modifier: Modifier = Modifier,
 ) {
     var selectedCategory by remember { mutableStateOf(FakeMenuRepository.categories.first()) }
@@ -217,6 +213,13 @@ private fun MenuCatalog(
         Column(
             modifier = modifier
                 .fillMaxSize()
+                .graphicsLayer {
+                    val p = peelProgress.coerceIn(0f, 1f)
+                    scaleX = 1f - p * 0.08f
+                    scaleY = 1f - p * 0.08f
+                    translationX = p * 64f
+                    alpha = 1f - p * 0.2f
+                }
                 .verticalScroll(rememberScrollState()),
         ) {
             header()
