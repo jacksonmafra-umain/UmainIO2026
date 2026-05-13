@@ -22,18 +22,29 @@ com.umain.io2026
 ├── navigation/
 │   ├── AppNavGraph.kt       ← Auth vs Main switcher + auth NavHost
 │   └── Destinations.kt      ← TopLevelDestination enum + Routes constants
-├── platform/                ← Core / Security integrations
-│   ├── MobileCodeShortcut.kt   ← core-google-shortcuts
-│   ├── PerformanceProbe.kt     ← core-performance
-│   ├── RoleSnapshot.kt         ← core-role
-│   └── SecurityStateLogger.kt  ← androidx.security:security-state
+├── platform/                ← Core / Security / WindowManager / Car App / Compose Remote integrations
+│   ├── FoldingPosture.kt          ← androidx.window — Flat / Book / Tabletop sum type
+│   ├── MobileCodeCarService.kt    ← androidx.car.app — Auto / Automotive surface
+│   ├── MobileCodeFuture.kt        ← androidx.concurrent — StateFlow → ListenableFuture
+│   ├── MobileCodeShortcut.kt      ← core-google-shortcuts
+│   ├── MobileCodeTileService.kt   ← Quick Settings tile
+│   ├── NotificationPermission.kt  ← Compose runtime-permission gate for POST_NOTIFICATIONS
+│   ├── PerformanceProbe.kt        ← core-performance
+│   ├── RoleSnapshot.kt            ← core-role
+│   ├── SecurityStateLogger.kt     ← androidx.security:security-state
+│   ├── ShareCenter.kt             ← Sharesheet helper
+│   ├── UmainNotifications.kt      ← Channel + time-sensitive + MetricStyle + Live Update
+│   └── remote/                    ← Compose Remote — rewards tier badge
+│       ├── RewardsBadge.kt        ← UI-side host (AndroidView around RemoteComposePlayer)
+│       └── RewardsBadgeRemoteDoc.kt ← @RemoteComposable document
 ├── widget/                  ← Glance AppWidget
 │   ├── RewardsWidget.kt
 │   └── RewardsWidgetReceiver.kt
 └── ui/
     ├── auth/                ← LoginScreen + RegisterScreen (stateful)
     │                          + LoginScreenContent / RegisterScreenContent (preview-friendly)
-    ├── common/              ← Buttons, TitleBar, BottomTabBar, EmptyState (all with @Preview)
+    ├── common/              ← Buttons, TitleBar, BottomTabBar, EmptyState,
+    │                          CoordinatorBanner, Haptics (all with @Preview)
     ├── home/HomeScreen.kt   ← Stateful + HomeScreenContent stateless body
     ├── main/MainScaffold.kt ← CompactScaffold + ExpandedScaffold + Material 3 Adaptive
     ├── menu/                ← MenuScreen + MenuCatalogPieces (CategoryChips, MenuItemGrid)
@@ -60,9 +71,17 @@ com.umain.io2026
    every `@Preview` block targets.
 4. **`navigation`** orchestrates `ui` and `auth`; it is the only layer
    that imports `androidx.navigation.compose`.
-5. **`platform`** holds Core / Security adapters (`core-google-shortcuts`,
-   `core-performance`, `core-role`, `security-state`). It is invoked once
-   from `MainActivity.onCreate` and never reads UI state.
+5. **`platform`** holds adapters for everything that talks to a system
+   surface or a non-Compose runtime: `core-google-shortcuts`,
+   `core-performance`, `core-role`, `security-state`, the Quick Settings
+   tile, the Sharesheet helper, the Car App `CarAppService`, the
+   `WindowInfoTracker`-backed folding posture, the
+   `androidx.concurrent` future bridge, the `POST_NOTIFICATIONS`
+   runtime-permission gate, the Compose Remote rewards badge. The
+   non-Compose entry points are invoked once from `MainActivity.onCreate`;
+   the Compose helpers (`rememberFoldingPosture`,
+   `rememberNotificationPermissionRequest`, `RewardsBadge`) are called
+   from screens.
 6. **`widget`** hosts the Glance `AppWidget`. It reads `UserRepository`
    directly because Glance composition runs outside of any Activity scope.
 
@@ -82,6 +101,22 @@ Every screen-level Composable reads its data with
 `collectAsStateWithLifecycle` so the flow is paused when the screen
 leaves the foreground — important on Android 17, where the system is
 aggressive about freezing background work.
+
+## Title-bar / scaffold layout
+
+`MainScaffold` does **not** put `UmainTitleBar` in `Scaffold.topBar`.
+Each top-level destination receives a `header: @Composable () -> Unit`
+slot via `DestinationHost` and renders the bar as the first child of its
+own scrolling container (`Column.verticalScroll`). The yellow header
+therefore scrolls together with the page content — pulling up in
+landscape rolls it off-screen instead of pinning it across half the
+viewport. `Scaffold.contentWindowInsets = WindowInsets(0,0,0,0)` so the
+title bar keeps its own status-bar inset without doubling up.
+
+`UmainTitleBar` reads `LocalConfiguration.current.screenHeightDp` and
+swaps in a compact `TitleBarMetrics` variant (16dp top/bottom padding,
+40dp profile bubble) below 500dp tall, so the bar collapses to ~56dp on
+landscape phones and short split-screen windows.
 
 ## Why a single-activity setup
 
