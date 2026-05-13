@@ -2,15 +2,13 @@ package com.umain.io2026.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,7 +46,10 @@ import com.umain.io2026.ui.theme.UmainIO2026Theme
  */
 @Composable
 @TraceRecomposition(tag = "HomeScreen")
-fun HomeScreen(modifier: Modifier = Modifier) {
+fun HomeScreen(
+    modifier: Modifier = Modifier,
+    header: @Composable () -> Unit = {},
+) {
     val user by UserRepository.currentUser.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
@@ -82,6 +83,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         cards = FakeForYouRepository.cards,
         currentStage = stage,
         onAdvanceOrderStage = onAdvanceOrderStage,
+        header = header,
         modifier = modifier,
     )
 }
@@ -96,45 +98,42 @@ fun HomeScreenContent(
     modifier: Modifier = Modifier,
     currentStage: OrderStage? = null,
     onAdvanceOrderStage: () -> Unit = {},
+    header: @Composable () -> Unit = {},
 ) {
-    Box(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .background(UmainColors.SurfaceBottomLayer),
+    // Title bar + rounded white panel + feed all live in a single
+    // Column-with-verticalScroll so the title bar scrolls off in
+    // landscape. The For You feed is short enough that a non-lazy
+    // Column is fine; switching to LazyColumn would prevent the nested
+    // verticalScroll.
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(UmainColors.SurfaceBottomLayer)
+            .verticalScroll(rememberScrollState()),
     ) {
-        // Greeting + subtitle live inside the LazyColumn so the entire feed
-        // scrolls in landscape; pinning them above used to steal the room
-        // the first card needed, leaving the user stuck on the header.
-        LazyColumn(
-            contentPadding = PaddingValues(
-                horizontal = UmainDimens.M,
-                vertical = UmainDimens.L,
-            ),
-            verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
+        header()
+        Column(
             modifier = Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
-                .background(UmainColors.SurfaceMainLayer),
+                .background(UmainColors.SurfaceMainLayer)
+                .padding(horizontal = UmainDimens.M, vertical = UmainDimens.L),
+            verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
         ) {
-            item(key = "greeting") {
-                Column(verticalArrangement = Arrangement.spacedBy(UmainDimens.Xs)) {
-                    Text(
-                        text = "Hello, ${displayName ?: "friend"}",
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = UmainColors.TextHighEmphasis,
-                    )
-                    Text(
-                        text = "Here's what's hot in your area today.",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = UmainColors.TextMediumEmphasis,
-                    )
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(UmainDimens.Xs)) {
+                Text(
+                    text = "Hello, ${displayName ?: "friend"}",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = UmainColors.TextHighEmphasis,
+                )
+                Text(
+                    text = "Here's what's hot in your area today.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = UmainColors.TextMediumEmphasis,
+                )
             }
-            item(key = "order-tracker") {
-                OrderTrackerTile(stage = currentStage, onAdvance = onAdvanceOrderStage)
-            }
-            items(cards, key = { it.id }) { card -> ForYouTile(card) }
+            OrderTrackerTile(stage = currentStage, onAdvance = onAdvanceOrderStage)
+            cards.forEach { card -> ForYouTile(card) }
         }
     }
 }
