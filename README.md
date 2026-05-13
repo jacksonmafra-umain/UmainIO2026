@@ -35,6 +35,12 @@ provider, then return to the login screen and tap **Sign in**.
   gate, MetricStyle, Live Updates), share, haptics, splash transition,
   folding posture, CoordinatorLayout, ConstraintLayout, Compose Remote
   rewards badge, Car App — how each works and where to reach them.
+- [`docs/APPFUNCTIONS.md`](docs/APPFUNCTIONS.md) — App Functions
+  (Android's typed surface for the system AI assistant / Gemini): how
+  `@AppFunction` methods on a service subclass are picked up by the
+  KSP compiler, what the generated `UmainAppFunctionService` does,
+  and the `adb shell cmd appfunctions` cheat sheet for invoking the
+  three functions the showcase ships.
 - [`docs/blog/`](docs/blog) — long-form Medium-style write-ups from
   the road:
   [shipping Glance widgets in practice](docs/blog/glance-widgets-in-practice.md)
@@ -87,6 +93,8 @@ provider, then return to the login screen and tap **Sign in**.
 | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | `1.11.0`       |
 | `com.github.skydoves:compose-stability-runtime`  | `0.7.4`          |
 | `com.airbnb.android:lottie` + `:lottie-compose`  | `6.7.1`          |
+| `androidx.appfunctions:appfunctions` + `:appfunctions-service` + `:appfunctions-compiler` | `1.0.0-alpha09` |
+| `com.google.devtools.ksp` (Gradle plugin)        | `2.3.7`          |
 
 ## Compose stability analyzer
 
