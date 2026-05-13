@@ -27,6 +27,10 @@ import com.umain.io2026.data.model.ForYouCard
 import com.umain.io2026.platform.UmainNotifications
 import com.umain.io2026.platform.UmainNotifications.OrderStage
 import com.umain.io2026.platform.rememberNotificationPermissionRequest
+import com.umain.io2026.widget.OrderTrackingWidget
+import androidx.glance.appwidget.updateAll
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import com.umain.io2026.ui.common.PrimaryButton
 import com.umain.io2026.ui.common.SecondaryButton
 import com.umain.io2026.ui.theme.UmainColors
@@ -63,6 +67,7 @@ fun HomeScreen(
     val user by UserRepository.currentUser.collectAsStateWithLifecycle()
     val stage by OrderTrackingRepository.currentStage.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val widgetScope = rememberCoroutineScope()
 
     val onAdvanceOrderStage = rememberNotificationPermissionRequest(
         onGranted = {
@@ -78,6 +83,7 @@ fun HomeScreen(
                 OrderTrackingRepository.clear()
                 UmainNotifications.clearLiveUpdate(context)
             }
+            widgetScope.launch { OrderTrackingWidget().updateAll(context) }
         },
     )
 
