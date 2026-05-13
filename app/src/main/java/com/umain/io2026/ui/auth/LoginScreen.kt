@@ -147,7 +147,7 @@ fun LoginScreenContent(
             verticalArrangement = Arrangement.Center,
         ) {
             UmainEmptyState(
-                illustrationRes = R.drawable.illustration_big_wac,
+                illustrationRes = R.drawable.illustration_wcdonalds_logo,
                 title = "Welcome to Umain",
                 body = "Sign in with a saved credential to pick up where you left off.",
                 primaryAction = ButtonSpec(label = "Sign in", onClick = onSignIn),

@@ -24,7 +24,7 @@
     android:viewportHeight="108">
     <path
         android:pathData="M21,33 C21,57 31.5,75 42,75 C48,75 51,70.5 54,63 C57,70.5 60,75 66,75 C76.5,75 87,57 87,33"
-        android:strokeWidth="11"
+        android:strokeWidth="14"
         android:strokeColor="#FFC72C"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"

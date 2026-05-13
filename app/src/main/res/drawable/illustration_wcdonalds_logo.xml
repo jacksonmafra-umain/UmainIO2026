@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    WcDonald's brand-mark illustration.
+
+    Reproduces the marketing logo: a `brand_red` rounded square that
+    fills the 200×200 viewport, with the yellow inverted-arches W
+    centred inside. The W is the same path used by
+    `ic_launcher_foreground.xml`, scaled ×1.85 from the 108-viewport
+    source so the proportions stay consistent between the launcher
+    icon and the larger empty-state hero.
+
+    Used as the empty-state hero on the Login + Menu FTU + Sign-up
+    screens so the brand mark — not a burger drawing — is the first
+    thing the user sees on a fresh install.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- Red rounded background. -->
+    <path
+        android:fillColor="#DA291C"
+        android:pathData="M24,0
+                          L176,0
+                          C189.255,0 200,10.745 200,24
+                          L200,176
+                          C200,189.255 189.255,200 176,200
+                          L24,200
+                          C10.745,200 0,189.255 0,176
+                          L0,24
+                          C0,10.745 10.745,0 24,0
+                          Z" />
+
+    <!-- Yellow W arches — same control points as the launcher W, scaled ×1.85. -->
+    <path
+        android:pathData="M39,61
+                          C39,106 58,139 78,139
+                          C89,139 94,131 100,117
+                          C106,131 111,139 122,139
+                          C142,139 161,106 161,61"
+        android:strokeWidth="22"
+        android:strokeColor="#FFC72C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+</vector>

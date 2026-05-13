@@ -117,7 +117,7 @@ fun MenuScreenContent(
                 ) {
                     Spacer(modifier = Modifier.height(UmainDimens.DeviceTopGutter))
                     UmainEmptyState(
-                        illustrationRes = R.drawable.illustration_big_wac,
+                        illustrationRes = R.drawable.illustration_wcdonalds_logo,
                         title = "Start your order",
                         body = "Select a restaurant or delivery address to get started. " +
                             "Turn on location to find the nearest one.",
