@@ -52,6 +52,11 @@ import com.umain.io2026.ui.theme.UmainIO2026Theme
  * Compose drawer instead of the legacy one so the entire screen tree stays in
  * Compose, while still showcasing the same edge-swipe + flick gesture.
  *
+ * `verticalScroll` is applied to the rows because in landscape the drawer
+ * height shrinks below the natural height of the entries. The Column
+ * also pulls in `navigationBarsPadding()` so the last row never hides
+ * behind the gesture bar when the drawer is fully extended.
+ *
  * @param user The currently authenticated user, or `null` when signed out.
  * @param onSignOut Invoked when the user taps "Sign out" — the host clears the
  *        cached user and the navigation graph routes back to login.
@@ -70,10 +75,6 @@ fun ProfileDrawerContent(
         drawerContentColor = UmainColors.TextHighEmphasis,
         modifier = Modifier.fillMaxHeight(),
     ) {
-        // In landscape the drawer height shrinks below the natural height of
-        // the rows, so we need a scroll modifier. Pull the navigation-bar
-        // inset in as well so the last row never hides behind the gesture
-        // bar when the drawer is fully extended.
         Column(
             modifier =
                 Modifier
@@ -203,8 +204,6 @@ private fun ProfileHeader(user: User?) {
             },
         )
 
-        // Packed vertical chain on the three text refs so they cluster
-        // against the avatar's vertical centre without manual padding.
         createVerticalChain(name, email, meta, chainStyle = ChainStyle.Packed)
     }
 }

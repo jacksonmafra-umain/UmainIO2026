@@ -67,7 +67,6 @@ fun UmainTitleBar(
                 .background(background)
                 .padding(top = statusBarPadding.calculateTopPadding()),
     ) {
-        // Title block, centered within the bar.
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
@@ -84,7 +83,6 @@ fun UmainTitleBar(
                     ),
         )
 
-        // Floating left action — the profile bubble.
         Row(
             modifier =
                 Modifier

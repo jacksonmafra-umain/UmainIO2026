@@ -72,7 +72,13 @@ fun MobileCodeScreen(
     )
 }
 
-/** Stateless body of the mobile-code tab. */
+/**
+ * Stateless body of the mobile-code tab.
+ *
+ * Title bar (via [header]) + QR canvas + share button all live inside a
+ * single `Column.verticalScroll` so the yellow header scrolls off in
+ * landscape and the share button stays reachable below the QR.
+ */
 @Composable
 fun MobileCodeScreenContent(
     identifier: String,
@@ -80,9 +86,6 @@ fun MobileCodeScreenContent(
     onShare: () -> Unit = {},
     header: @Composable () -> Unit = {},
 ) {
-    // Title bar + QR canvas + share button all live inside a single
-    // Column-with-verticalScroll so the yellow header scrolls off in
-    // landscape and the share button stays reachable.
     Column(
         modifier = modifier
             .fillMaxSize()

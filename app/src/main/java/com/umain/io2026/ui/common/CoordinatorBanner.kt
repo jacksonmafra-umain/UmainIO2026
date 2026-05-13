@@ -92,10 +92,6 @@ private fun buildBannerCard(context: Context, onTap: () -> Unit): LinearLayout {
             CoordinatorLayout.LayoutParams.MATCH_PARENT,
             CoordinatorLayout.LayoutParams.WRAP_CONTENT,
         ).apply {
-            // The behaviour fires `onLayoutChild` on every layout pass so the
-            // child can apply a vertical offset relative to the parent's
-            // current geometry. Not as flashy as SwipeDismissBehavior but
-            // demonstrates the CoordinatorLayout.Behavior contract.
             behavior = LiftOnDragBehavior()
         }
         addView(titleView)
@@ -109,7 +105,10 @@ private fun buildBannerCard(context: Context, onTap: () -> Unit): LinearLayout {
  * Minimal [CoordinatorLayout.Behavior] that lifts the child by 4 dp once
  * the parent has measured itself. Demonstrates the layout-callback half of
  * the Behavior contract without pulling in
- * `com.google.android.material:material` for `SwipeDismissBehavior`.
+ * `com.google.android.material:material` for `SwipeDismissBehavior` —
+ * `onLayoutChild` fires on every layout pass and applies a subtle 4dp
+ * upward translation so the banner visibly sits clear of the parent's
+ * bottom edge, proving the behaviour is participating in layout.
  */
 private class LiftOnDragBehavior : CoordinatorLayout.Behavior<View>() {
 
@@ -119,8 +118,6 @@ private class LiftOnDragBehavior : CoordinatorLayout.Behavior<View>() {
         layoutDirection: Int,
     ): Boolean {
         parent.onLayoutChild(child, layoutDirection)
-        // Subtle 4dp upward translation so the banner sits clear of the
-        // parent's bottom edge — proves the behaviour is participating.
         val density = parent.resources.displayMetrics.density
         child.translationY = -4f * density
         return true

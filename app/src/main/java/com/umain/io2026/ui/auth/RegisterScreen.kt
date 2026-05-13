@@ -64,7 +64,15 @@ fun RegisterScreen(
     )
 }
 
-/** Stateless body of the registration screen. */
+/**
+ * Stateless body of the registration screen.
+ *
+ * The title, body, two text fields, optional error message and two
+ * buttons overflow the available height in landscape — and the soft
+ * keyboard eats more of it when an `OutlinedTextField` is focused.
+ * `verticalScroll` + `imePadding` keep the currently-focused field
+ * visible above the keyboard.
+ */
 @Composable
 fun RegisterScreenContent(
     loading: Boolean,
@@ -80,11 +88,6 @@ fun RegisterScreenContent(
         modifier = modifier
             .fillMaxSize()
             .background(UmainColors.SurfaceMainLayer)
-            // Title + body + two text fields + optional message + two
-            // buttons overflows the available height in landscape, and
-            // the soft keyboard eats more of it when an OutlinedTextField
-            // is focused. \`verticalScroll\` + \`imePadding\` keep the
-            // currently-focused field visible above the keyboard.
             .verticalScroll(rememberScrollState())
             .imePadding()
             .padding(horizontal = UmainDimens.M, vertical = UmainDimens.Xl),

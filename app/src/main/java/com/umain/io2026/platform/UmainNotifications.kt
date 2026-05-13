@@ -189,6 +189,18 @@ object UmainNotifications {
         NotificationManagerCompat.from(context).cancelAll()
     }
 
+    /**
+     * Wires `Notification.ProgressStyle` (a.k.a. the Android 17 MetricStyle
+     * template) into the supplied [NotificationCompat.Builder].
+     *
+     * `ProgressStyle.setProgress` expects a 0..100 percent, so caller
+     * units are converted via `(progress * 100 / max)`. The style is
+     * applied by recovering the platform builder from
+     * [NotificationCompat.Builder.build] and copying the resulting
+     * extras back onto [builder] — that is how the system picks up the
+     * styled template when `NotificationManagerCompat.notify` hands the
+     * notification over.
+     */
     @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     private fun attachProgressStyle(
         context: Context,
@@ -196,10 +208,6 @@ object UmainNotifications {
         progress: Int,
         max: Int,
     ) {
-        // ProgressStyle (a.k.a. the MetricStyle template) ships with the
-        // platform Notification.Builder on API 37. Its progress is a
-        // 0..100 percent — convert from the caller's points/max into that
-        // range. Render a tiny halfcoin tracker icon at the head.
         val percent = if (max > 0) (progress * 100 / max).coerceIn(0, 100) else 0
         val style = Notification.ProgressStyle()
             .setProgress(percent)
@@ -209,8 +217,6 @@ object UmainNotifications {
         val platform = builder.build()
         Notification.Builder.recoverBuilder(context, platform).run {
             this.style = style
-            // Replace the in-flight extras so the system renders the styled
-            // template when NotificationManagerCompat hands the result over.
             builder.extras.putAll(this.build().extras)
         }
     }

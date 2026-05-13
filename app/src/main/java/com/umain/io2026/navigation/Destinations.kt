@@ -10,13 +10,15 @@ import com.umain.io2026.R
  *  - a [route] used as the [androidx.navigation.NavController] destination id;
  *  - a [label] shown under the icon in the tab bar;
  *  - an [iconRes] painted in 28×28dp with brand colors baked into the vector.
+ *
+ * `@param:DrawableRes` is spelled out on the constructor parameter so the
+ * annotation stays scoped to the parameter ahead of Kotlin 2.4's default
+ * change, where bare annotations on constructor parameters will move to
+ * the property by default.
  */
 enum class TopLevelDestination(
     val route: String,
     val label: String,
-    // Kotlin 2.3 warns when an annotation lands on the constructor parameter
-    // only — `@param:DrawableRes` keeps the current behaviour explicit and
-    // silences the migration warning ahead of the 2.4 default change.
     @param:DrawableRes val iconRes: Int,
 ) {
     ForYou(route = "for_you", label = "For You", iconRes = R.drawable.ic_arches),

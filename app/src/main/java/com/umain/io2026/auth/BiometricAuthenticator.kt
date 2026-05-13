@@ -78,8 +78,9 @@ object BiometricAuthenticator {
                         }
 
                         override fun onAuthenticationFailed() {
-                            // Single failed attempt — keep the prompt open and let the
-                            // user retry. Only `onAuthenticationError` is terminal.
+                            /* No-op: a single failed attempt keeps the prompt open and
+                               lets the user retry. Only `onAuthenticationError` is
+                               terminal. */
                         }
                     },
                 )

@@ -39,6 +39,13 @@ object SecurityStateLogger {
         logPlatform(context)
     }
 
+    /**
+     * Logs every key in the platform `SecurityStateManager.globalSecurityState`
+     * bundle. The SPL surface only carries `String` values, so the typed
+     * `getString` accessor is preferred over the deprecated
+     * `Bundle.get(key)`; an `Int` fallback is kept for forward-compat with
+     * future numeric keys.
+     */
     @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     private fun logPlatform(context: Context) {
         val manager = context.getSystemService<SecurityStateManager>() ?: run {
@@ -46,8 +53,6 @@ object SecurityStateLogger {
             return
         }
         val bundle = manager.globalSecurityState
-        // The platform Bundle only carries String values for the SPL surface,
-        // so prefer the typed accessor over the deprecated `Bundle.get(key)`.
         val rendered = bundle.keySet().joinToString { key ->
             "$key=${bundle.getString(key) ?: bundle.getInt(key, Int.MIN_VALUE).takeIf { it != Int.MIN_VALUE }}"
         }

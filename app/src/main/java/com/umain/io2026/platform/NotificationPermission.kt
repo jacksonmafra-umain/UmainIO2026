@@ -29,14 +29,18 @@ import androidx.core.content.ContextCompat
  * "Notify me when I level up" / "Track your last order" CTAs from looking
  * broken on a fresh install — `UmainNotifications.post*` silently no-ops
  * when the permission has not been granted yet.
+ *
+ * The current [onGranted] / [onDenied] callbacks are tracked in
+ * `MutableState` boxes so the launcher always invokes the latest version
+ * even when the call site re-composes with fresh lambdas. The returned
+ * `() -> Unit` itself is `@Composable`-context free: it just calls into
+ * the launcher, which already captures the activity reference.
  */
 @Composable
 fun rememberNotificationPermissionRequest(
     onGranted: () -> Unit,
     onDenied: () -> Unit = {},
 ): () -> Unit {
-    // Remember the latest callbacks so the launcher always invokes the most
-    // recent versions even if the call site re-composes with new lambdas.
     val grantedRef = remember { mutableStateOf(onGranted) }
     val deniedRef = remember { mutableStateOf(onDenied) }
     grantedRef.value = onGranted
@@ -49,12 +53,7 @@ fun rememberNotificationPermissionRequest(
     }
 
     return remember(launcher) {
-        {
-            // Defer the actual context lookup to invocation time so the
-            // returned lambda is composable-context free; the launcher
-            // already captures the Activity reference internally.
-            launcher.requestOrRun(grantedRef.value)
-        }
+        { launcher.requestOrRun(grantedRef.value) }
     }
 }
 

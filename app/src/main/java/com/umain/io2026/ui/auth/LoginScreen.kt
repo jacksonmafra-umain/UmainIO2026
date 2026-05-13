@@ -62,6 +62,11 @@ fun LoginScreen(
 /**
  * Stateless body of the login screen. Each preview drives this with a static
  * snapshot so neither Credential Manager nor a ViewModel is needed.
+ *
+ * The Big Mac illustration is 200dp tall and the empty state stacks
+ * title + body + two CTAs on top of it, overflowing the available
+ * height in landscape. The Column is wrapped in `verticalScroll` so
+ * every action stays reachable.
  */
 @Composable
 fun LoginScreenContent(
@@ -79,10 +84,6 @@ fun LoginScreenContent(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                // The Big Mac illustration is 200dp tall — together with the
-                // title, body and two CTAs the empty state overflows the
-                // available height in landscape. Wrap in verticalScroll so
-                // every action stays reachable.
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = UmainDimens.M),
             horizontalAlignment = Alignment.CenterHorizontally,
