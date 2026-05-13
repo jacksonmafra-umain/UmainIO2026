@@ -30,16 +30,23 @@ import com.umain.io2026.ui.theme.UmainIO2026Theme
  *
  * The window goes edge-to-edge so the title bar's gold band can extend behind
  * the status-bar inset, mirroring the Figma reference.
+ *
+ * `onCreate` performs four pieces of bootstrap work, in order:
+ *  1. `installSplashScreen` (must be called before `super.onCreate`) and
+ *     an `OnExitAnimationListener` that scales the launcher icon up with
+ *     an overshoot bounce and fades it out — three parallel
+ *     `ObjectAnimator`s, no `res/animator/` changes needed.
+ *  2. `UserRepository.bootstrap` hydrates the signed-in user from
+ *     SharedPreferences so a previously authenticated user lands on the
+ *     main scaffold instead of the login screen.
+ *  3. Platform hooks — Mobile Code shortcut, device performance class,
+ *     Security Patch Level, notification channel — all lightweight and
+ *     non-blocking.
+ *  4. `setContent` mounts the Compose tree under [UmainIO2026Theme].
  */
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        // `installSplashScreen` must be called before `super.onCreate` so the
-        // SplashScreen API can swap in the themed splash drawable before
-        // anything else draws.
         val splash = installSplashScreen()
-        // Animate the launcher icon out instead of having it pop. Scale up
-        // with an overshoot bounce and fade to clear, then dispatch remove
-        // so the Compose surface takes over without a one-frame flash.
         splash.setOnExitAnimationListener { provider ->
             val view = provider.iconView
             val scale = ObjectAnimator.ofFloat(view, View.SCALE_X, 1f, 1.25f, 0f).apply {
@@ -62,14 +69,8 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Hydrate the signed-in user from SharedPreferences before the nav
-        // graph composes, so a previously authenticated user lands on the
-        // main scaffold instead of the login screen.
         UserRepository.bootstrap(applicationContext)
 
-        // Platform hooks — register the Mobile Code shortcut surfaced to
-        // Google Search and emit the device performance class + SPL into
-        // logcat. None of these block UI; they are deliberately lightweight.
         MobileCodeShortcut.register(applicationContext)
         PerformanceProbe.log(applicationContext)
         SecurityStateLogger.log(applicationContext)

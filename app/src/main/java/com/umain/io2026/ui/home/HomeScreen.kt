@@ -43,6 +43,15 @@ import com.umain.io2026.ui.theme.UmainIO2026Theme
  *
  * Marked with [TraceRecomposition] so the Skydoves stability analyzer can warn
  * when a state change inadvertently makes the whole feed recompose.
+ *
+ * Owns the Live-Update demo state: each tap of the tracker tile advances
+ * `stage` to the next [OrderStage] and posts the matching notification.
+ * The chain (Received → Cooking → Bagging → OutForDelivery → Delivered)
+ * is collapsed onto a single notification id; the tap after Delivered
+ * clears the entry. The tap is routed through
+ * [rememberNotificationPermissionRequest] because
+ * [UmainNotifications.postOrderTrackingLiveUpdate] silently no-ops
+ * without `POST_NOTIFICATIONS` on API 33+.
  */
 @Composable
 @TraceRecomposition(tag = "HomeScreen")
@@ -53,15 +62,8 @@ fun HomeScreen(
     val user by UserRepository.currentUser.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    // Live-Update demo state: each tap of the tracker tile advances to the
-    // next OrderStage and posts the matching notification. Once the chain
-    // hits Delivered, the next tap clears the entry.
     var stage by rememberSaveable { mutableStateOf<OrderStage?>(null) }
 
-    // `postOrderTrackingLiveUpdate` silently no-ops without
-    // POST_NOTIFICATIONS on API 33+. Route the click through the runtime-
-    // permission gate so the system dialog is shown the first time and the
-    // tracker actually appears in the shade.
     val onAdvanceOrderStage = rememberNotificationPermissionRequest(
         onGranted = {
             val next = when (val s = stage) {
@@ -90,6 +92,12 @@ fun HomeScreen(
 
 /**
  * Stateless body of the home tab — the unit any `@Preview` targets.
+ *
+ * Title bar (via [header]) + rounded white panel + feed all live inside
+ * a single `Column.verticalScroll` so the yellow header scrolls off in
+ * landscape with the rest of the content. The For You feed is short
+ * enough that a non-lazy Column is fine; a LazyColumn would forbid the
+ * nested verticalScroll.
  */
 @Composable
 fun HomeScreenContent(
@@ -100,11 +108,6 @@ fun HomeScreenContent(
     onAdvanceOrderStage: () -> Unit = {},
     header: @Composable () -> Unit = {},
 ) {
-    // Title bar + rounded white panel + feed all live in a single
-    // Column-with-verticalScroll so the title bar scrolls off in
-    // landscape. The For You feed is short enough that a non-lazy
-    // Column is fine; switching to LazyColumn would prevent the nested
-    // verticalScroll.
     Column(
         modifier = modifier
             .fillMaxSize()

@@ -50,6 +50,11 @@ import com.umain.io2026.ui.theme.UmainIO2026Theme
  * The selected-pill width animates with [androidx.compose.animation.core.spring]
  * to give a tactile, on-brand bounce when the user swaps tabs — this is the
  * Compose-native counterpart to `androidx.dynamicanimation`'s `SpringAnimation`.
+ *
+ * `windowInsetsPadding(navigationBars)` keeps the floating pill above the
+ * gesture / 3-button system bar, and `Modifier.height(IntrinsicSize.Max)`
+ * locks every item to the tallest column's height so a 2-line label
+ * (e.g. "Mobile Code") doesn't push its own item taller than the others.
  */
 @Composable
 fun UmainBottomTabBar(
@@ -62,8 +67,6 @@ fun UmainBottomTabBar(
         modifier =
             modifier
                 .fillMaxWidth()
-                // Lift the floating pill above the gesture / 3-button navigation bar
-                // so edge-to-edge windows never paint the system inset over it.
                 .windowInsetsPadding(WindowInsets.navigationBars)
                 .padding(
                     horizontal = UmainDimens.DeviceSideGutter,
@@ -82,12 +85,6 @@ fun UmainBottomTabBar(
                     ).clip(RoundedCornerShape(UmainDimens.RadiusXl))
                     .background(UmainColors.TabBarDefault)
                     .padding(2.dp)
-                    // Lock the bar to the tallest item's intrinsic height and
-                    // make every item fill that height. Without this, a label
-                    // that wraps to two lines (e.g. "Mobile Code") would push
-                    // its own column taller than the others — the system tab
-                    // bar would look uneven and the selected white pill would
-                    // appear to clip the second line of the label.
                     .height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(0.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -106,6 +103,14 @@ fun UmainBottomTabBar(
     }
 }
 
+/**
+ * Single tab cell in [UmainBottomTabBar]. The selected state animates
+ * the background's corner radius from 0 to [UmainDimens.RadiusXl] via a
+ * bouncy spring, mimicking the iOS-style elastic snap in the Figma
+ * design. The radius is clamped to `>= 0.dp` because a bouncy spring
+ * can overshoot below the target on the way down, which would otherwise
+ * hand `RoundedCornerShape` a negative radius and crash.
+ */
 @Composable
 private fun BottomTabItem(
     destination: TopLevelDestination,
@@ -113,12 +118,6 @@ private fun BottomTabItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Spring-driven pill width — when the item is selected we expand the
-    // background a few dp to mimic the iOS-style elastic snap from the design.
-    //
-    // A bouncy spring can overshoot below the target on the way down, which
-    // would hand `RoundedCornerShape` a negative radius and crash with
-    // `Corner size in Px can't be negative`. Clamp to `>= 0.dp`.
     val cornerRadius by animateDpAsState(
         targetValue = if (isSelected) UmainDimens.RadiusXl else 0.dp,
         animationSpec =
