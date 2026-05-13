@@ -13,18 +13,39 @@
 ## Auth flow
 
 ```
-Login ──► [Sign in] ──► CredentialManager.getCredential
-                            │
-                            ├──► BiometricPrompt (if enrolled)
-                            │       └──► UserRepository.signIn(...)
-                            │
-                            └──► AuthResult.NoCredentialAvailable
-                                    └──► tells user to register
+Login ──► [Sign in]
+            │
+            ├──► AuthViewModel.signInWithCredentialManager(activity)
+            │        │
+            │        └──► CredentialManager.getCredential
+            │
+            ├──► AuthResult.Success
+            │        │
+            │        ├──► BiometricGate.canAuthenticate(activity)?
+            │        │        │
+            │        │        ├──► Yes → rememberBiometricSignInLauncher().launch()
+            │        │        │            └──► onSuccess → viewModel.commit(success)
+            │        │        │            └──► onError → viewModel.reportError(msg)
+            │        │        │
+            │        │        └──► No  → viewModel.commit(success)
+            │        │
+            │        └──► UserRepository.signIn(...)
+            │
+            └──► AuthResult.NoCredentialAvailable / Cancelled / Failure
+                     └──► viewModel.reportError(...)
 
 Login ──► [Create account] ──► Register screen
 Register ──► [Create account] ──► CredentialManager.createCredential
                                     └──► UserRepository.signIn(...)
 ```
+
+The biometric step lives in [`LoginScreen`](../app/src/main/java/com/umain/io2026/ui/auth/LoginScreen.kt)
+because `androidx.biometric:biometric-compose`'s
+[`rememberBiometricSignInLauncher`](../app/src/main/java/com/umain/io2026/auth/BiometricGate.kt)
+wraps `rememberAuthenticationLauncher` and registers an
+`ActivityResultContract` — Composable-only territory. The view model
+keeps the Credential Manager call so the loading / error state stays
+single-sourced.
 
 When `UserRepository.currentUser` flips to non-null, the top-level
 `AnimatedContent` cross-fades from the auth graph to `MainScaffold`.

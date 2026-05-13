@@ -7,15 +7,17 @@ laptop screen the flat layout reads faster.
 ```
 com.umain.io2026
 ├── MainActivity.kt          ← single entry point, FragmentActivity
-├── auth/                    ← Credential Manager + BiometricPrompt wrappers
+├── auth/                    ← Credential Manager + Biometric (Compose) wrappers
 │   ├── AuthResult.kt
 │   ├── AuthViewModel.kt
-│   ├── BiometricAuthenticator.kt
+│   ├── BiometricGate.kt     ← canAuthenticate + rememberBiometricSignInLauncher
 │   └── CredentialAuthClient.kt
 ├── data/
 │   ├── FakeForYouRepository.kt
 │   ├── FakeMenuRepository.kt
 │   ├── FakeRewardsRepository.kt
+│   ├── OrderTrackingRepository.kt ← StateFlow<OrderStage?> shared by HomeScreen,
+│   │                                UmainNotifications and OrderTrackingWidget
 │   ├── UserRepository.kt    ← StateFlow<User?> drives the auth gate
 │   ├── model/               ← User, MenuItem, Reward, ForYouCard
 │   └── util/Money.kt
@@ -37,7 +39,9 @@ com.umain.io2026
 │   └── remote/                    ← Compose Remote — rewards tier badge
 │       ├── RewardsBadge.kt        ← UI-side host (AndroidView around RemoteComposePlayer)
 │       └── RewardsBadgeRemoteDoc.kt ← @RemoteComposable document
-├── widget/                  ← Glance AppWidget
+├── widget/                  ← Glance AppWidgets
+│   ├── OrderTrackingWidget.kt
+│   ├── OrderTrackingWidgetReceiver.kt
 │   ├── RewardsWidget.kt
 │   └── RewardsWidgetReceiver.kt
 └── ui/

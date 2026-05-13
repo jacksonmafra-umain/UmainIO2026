@@ -53,7 +53,7 @@ provider, then return to the login screen and tap **Sign in**.
 |--------------------------------------------------|------------------|
 | `androidx.credentials:credentials`               | `1.6.0`          |
 | `androidx.credentials:credentials-play-services-auth` | `1.6.0`     |
-| `androidx.biometric:biometric-ktx`               | `1.4.0-alpha02`  |
+| `androidx.biometric:biometric` + `:biometric-compose` | `1.4.0-alpha07` |
 | `androidx.drawerlayout:drawerlayout`             | `1.2.0`          |
 | `androidx.dynamicanimation:dynamicanimation-ktx` | `1.1.0`          |
 | `androidx.coordinatorlayout:coordinatorlayout`   | `1.3.0`          |

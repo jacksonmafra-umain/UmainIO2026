@@ -3,11 +3,16 @@
 A guide to the showcase-only behaviours that don't appear directly in the
 four-tab Figma file but are wired up across the app.
 
-## Glance widget
+## Glance widgets
 
-Add the **Umain rewards** widget from the launcher's widget picker. The
-widget renders the signed-in user's loyalty balance and exposes two tap
-targets:
+Two widgets are exposed from the launcher's widget picker.
+
+### Umain rewards
+
+[`widget/RewardsWidget.kt`](../app/src/main/java/com/umain/io2026/widget/RewardsWidget.kt)
+renders the signed-in user's loyalty balance with a tier-progress
+`LinearProgressIndicator` underneath (filling from the previous tier's
+threshold to the next). Two tap targets:
 
 - **Gold card** (background) — opens [`MainActivity`](../app/src/main/java/com/umain/io2026/MainActivity.kt)
   via `actionStartActivity(Intent(context, MainActivity::class.java))`.
@@ -17,10 +22,31 @@ targets:
   cross-fade between snapshots is the closest we get to a continuous
   animation on the RemoteViews surface.
 
-`@Preview` blocks at the bottom of
-[`widget/RewardsWidget.kt`](../app/src/main/java/com/umain/io2026/widget/RewardsWidget.kt)
-cover the partial / gold-tier / guest states; Android Studio renders
-them through the `glance-appwidget-preview` artifact.
+`@Preview` blocks at the bottom of `RewardsWidget.kt` cover the
+partial / gold-tier / guest states; Android Studio renders them
+through the `glance-appwidget-preview` artifact.
+
+### Umain order tracking
+
+[`widget/OrderTrackingWidget.kt`](../app/src/main/java/com/umain/io2026/widget/OrderTrackingWidget.kt)
+mirrors the Live Update notification on the home screen. It reads
+[`OrderTrackingRepository.currentStage`](../app/src/main/java/com/umain/io2026/data/OrderTrackingRepository.kt)
+and renders the matching pictogram, headline, detail line and a
+`LinearProgressIndicator` filled to the stage's `progressPercent`
+(Received 10 → Cooking 45 → Bagging 75 → Out for delivery 90 →
+Delivered 100). The widget tap opens [`MainActivity`](../app/src/main/java/com/umain/io2026/MainActivity.kt);
+the empty state invites the user to start tracking from inside the app.
+
+The repository is the single source of truth shared by three surfaces:
+
+1. The in-app order-tracker tile in [`HomeScreen`](../app/src/main/java/com/umain/io2026/ui/home/HomeScreen.kt).
+2. The Live Update notification posted by `UmainNotifications.postOrderTrackingLiveUpdate`.
+3. The home-screen widget rendered by `OrderTrackingWidget`.
+
+Whenever the user taps the in-app tile, `HomeScreen` writes the new
+stage to `OrderTrackingRepository`, posts the matching notification
+and calls `OrderTrackingWidget().updateAll(context)` so every
+installed widget instance re-renders with the new snapshot.
 
 ## Haptics
 
