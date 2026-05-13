@@ -1,7 +1,6 @@
 package com.umain.io2026.auth
 
 import android.content.Context
-import androidx.activity.ComponentActivity
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -14,12 +13,25 @@ import kotlinx.coroutines.launch
 /**
  * View model behind the login & register screens.
  *
- * Holds an [AuthUiState] and orchestrates two clients:
- *  - [CredentialAuthClient] for password / passkey retrieval.
- *  - [BiometricAuthenticator] as an optional second factor.
+ * Owns the `AuthUiState` rendered by both screens, plus the suspend
+ * Credential Manager calls that drive sign-in / registration. The
+ * biometric step lives in the Composable layer (see
+ * [BiometricGate.rememberBiometricSignInLauncher]) because the new
+ * `androidx.biometric:biometric-compose` API is launcher-shaped and
+ * needs a Composable context to register its `ActivityResultContract`.
+ *
+ * Flow on the sign-in path:
+ *
+ *  1. The screen marks loading via [beginSignIn] (or calls `signInWithCredentialManager`
+ *     directly inside a coroutine — both keep the state in sync).
+ *  2. The result of [signInWithCredentialManager] is dispatched by the
+ *     screen: a `Success` either gates through a biometric launcher and
+ *     then calls [commit], or commits immediately when no biometric is
+ *     enrolled. Errors / cancellations go to [reportError].
  *
  * On a successful flow the resulting identifier is written to
- * [UserRepository] which the rest of the app reads to decide what to render.
+ * [UserRepository] which the rest of the app reads to decide what to
+ * render.
  */
 class AuthViewModel(
     private val credentialAuthClient: CredentialAuthClient,
@@ -30,48 +42,30 @@ class AuthViewModel(
     val uiState: StateFlow<AuthUiState> = _uiState.asStateFlow()
 
     /**
-     * Runs sign-in:
-     *  1. Ask Credential Manager for a saved credential.
-     *  2. If the device supports biometrics, gate the result behind a prompt.
-     *  3. Store the user inside [UserRepository].
+     * Marks the UI as loading and asks Credential Manager for a saved
+     * credential. The screen consumes the returned [AuthResult] and
+     * decides whether to gate it through biometrics before calling
+     * [commit].
      */
-    fun signIn(activity: FragmentActivity) {
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(loading = true, message = null)
-            when (val cmResult = credentialAuthClient.signIn(activity)) {
-                is AuthResult.Success -> {
-                    if (BiometricAuthenticator.canAuthenticate(activity)) {
-                        when (
-                            val bio =
-                                BiometricAuthenticator.authenticate(
-                                    activity = activity,
-                                    title = "Confirm it's you",
-                                    subtitle = "Unlock to finish signing in",
-                                )
-                        ) {
-                            is AuthResult.Success -> commit(cmResult)
-                            is AuthResult.Cancelled -> emit("Biometric prompt cancelled")
-                            is AuthResult.Failure -> emit(bio.message)
-                            AuthResult.NoCredentialAvailable -> commit(cmResult)
-                        }
-                    } else {
-                        commit(cmResult)
-                    }
-                }
+    suspend fun signInWithCredentialManager(activity: FragmentActivity): AuthResult {
+        _uiState.value = _uiState.value.copy(loading = true, message = null)
+        return credentialAuthClient.signIn(activity)
+    }
 
-                AuthResult.Cancelled -> {
-                    emit("Sign-in cancelled")
-                }
+    /** Convenience for screens that want to flip the loading state without awaiting a coroutine. */
+    fun beginSignIn() {
+        _uiState.value = _uiState.value.copy(loading = true, message = null)
+    }
 
-                AuthResult.NoCredentialAvailable -> {
-                    emit("No saved credential — register to continue")
-                }
+    /** Persists a successful auth result and clears the loading state. */
+    fun commit(success: AuthResult.Success) {
+        UserRepository.signIn(success.identifier, success.displayName)
+        _uiState.value = AuthUiState(loading = false, message = null)
+    }
 
-                is AuthResult.Failure -> {
-                    emit(cmResult.message)
-                }
-            }
-        }
+    /** Surfaces an error message on the screen and clears the loading state. */
+    fun reportError(message: String) {
+        _uiState.value = _uiState.value.copy(loading = false, message = message)
     }
 
     /** Registers a brand-new password credential through Credential Manager. */
@@ -82,15 +76,15 @@ class AuthViewModel(
     ) {
         viewModelScope.launch {
             if (identifier.isBlank() || password.length < 8) {
-                emit("Use a valid email and a password of 8+ characters")
+                reportError("Use a valid email and a password of 8+ characters")
                 return@launch
             }
             _uiState.value = _uiState.value.copy(loading = true, message = null)
             when (val result = credentialAuthClient.register(activity, identifier, password)) {
                 is AuthResult.Success -> commit(result)
-                AuthResult.Cancelled -> emit("Registration cancelled")
-                AuthResult.NoCredentialAvailable -> emit("Provider unavailable")
-                is AuthResult.Failure -> emit(result.message)
+                AuthResult.Cancelled -> reportError("Registration cancelled")
+                AuthResult.NoCredentialAvailable -> reportError("Provider unavailable")
+                is AuthResult.Failure -> reportError(result.message)
             }
         }
     }
@@ -99,15 +93,6 @@ class AuthViewModel(
     fun signOut() {
         UserRepository.signOut()
         _uiState.value = AuthUiState()
-    }
-
-    private fun commit(success: AuthResult.Success) {
-        UserRepository.signIn(success.identifier, success.displayName)
-        _uiState.value = AuthUiState(loading = false, message = null)
-    }
-
-    private fun emit(message: String) {
-        _uiState.value = _uiState.value.copy(loading = false, message = message)
     }
 
     /**

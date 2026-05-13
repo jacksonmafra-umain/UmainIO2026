@@ -17,6 +17,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -25,20 +28,33 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.skydoves.compose.stability.runtime.TraceRecomposition
 import com.umain.io2026.R
+import com.umain.io2026.auth.AuthResult
 import com.umain.io2026.auth.AuthViewModel
+import com.umain.io2026.auth.BiometricGate
+import com.umain.io2026.auth.rememberBiometricSignInLauncher
 import com.umain.io2026.ui.common.ButtonSpec
 import com.umain.io2026.ui.common.UmainEmptyState
 import com.umain.io2026.ui.theme.UmainColors
 import com.umain.io2026.ui.theme.UmainDimens
 import com.umain.io2026.ui.theme.UmainIO2026Theme
+import kotlinx.coroutines.launch
 
 /**
  * Login landing screen — stateful entry point.
  *
  * Pulls UI state out of [AuthViewModel] and delegates rendering to
- * [LoginScreenContent]. The primary CTA invokes Credential Manager (and, when
- * supported, a biometric prompt as the second factor); the secondary CTA
- * navigates to the registration flow.
+ * [LoginScreenContent]. The primary CTA invokes Credential Manager and,
+ * when biometrics are enrolled, gates the result behind a system
+ * biometric prompt rendered by
+ * [rememberBiometricSignInLauncher] (the
+ * `androidx.biometric:biometric-compose` launcher API). The secondary
+ * CTA navigates to the registration flow.
+ *
+ * The biometric step lives here rather than inside the view model
+ * because `rememberAuthenticationLauncher` registers an
+ * `ActivityResultContract` and therefore needs a Composable context.
+ * The Credential Manager call still runs through the view model's
+ * suspend function so the loading / error state stays single-sourced.
  */
 @Composable
 @TraceRecomposition(tag = "LoginScreen")
@@ -48,12 +64,53 @@ fun LoginScreen(
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val activity = LocalActivity.current
+    val activity = LocalActivity.current as FragmentActivity
+    val scope = rememberCoroutineScope()
+
+    /**
+     * Holds the Credential Manager success while the biometric prompt
+     * is on-screen. The launcher callback below reads this when the
+     * user authenticates and forwards the identifier to
+     * `viewModel.commit`.
+     */
+    val pendingSuccess = remember { mutableStateOf<AuthResult.Success?>(null) }
+
+    val launchBiometric = rememberBiometricSignInLauncher(
+        title = "Confirm it's you",
+        subtitle = "Unlock to finish signing in",
+        onSuccess = {
+            pendingSuccess.value?.let { viewModel.commit(it) }
+            pendingSuccess.value = null
+        },
+        onError = { errString ->
+            pendingSuccess.value = null
+            viewModel.reportError(errString)
+        },
+    )
+
+    val onSignIn: () -> Unit = {
+        scope.launch {
+            when (val cm = viewModel.signInWithCredentialManager(activity)) {
+                is AuthResult.Success -> {
+                    if (BiometricGate.canAuthenticate(activity)) {
+                        pendingSuccess.value = cm
+                        launchBiometric()
+                    } else {
+                        viewModel.commit(cm)
+                    }
+                }
+                AuthResult.Cancelled -> viewModel.reportError("Sign-in cancelled")
+                AuthResult.NoCredentialAvailable ->
+                    viewModel.reportError("No saved credential — register to continue")
+                is AuthResult.Failure -> viewModel.reportError(cm.message)
+            }
+        }
+    }
 
     LoginScreenContent(
         loading = state.loading,
         message = state.message,
-        onSignIn = { viewModel.signIn(activity as FragmentActivity) },
+        onSignIn = onSignIn,
         onRegister = onNavigateToRegister,
         modifier = modifier,
     )
