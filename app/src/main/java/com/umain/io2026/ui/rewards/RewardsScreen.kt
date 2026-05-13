@@ -33,6 +33,7 @@ import com.umain.io2026.data.model.Reward
 import com.umain.io2026.data.model.RewardTier
 import com.umain.io2026.platform.UmainNotifications
 import com.umain.io2026.platform.rememberNotificationPermissionRequest
+import com.umain.io2026.platform.remote.RewardsBadge
 import com.umain.io2026.ui.common.PrimaryButton
 import com.umain.io2026.ui.common.SecondaryButton
 import com.umain.io2026.ui.theme.UmainColors
@@ -171,6 +172,19 @@ private fun RewardsList(
         ),
         verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
     ) {
+        item("rewards-badge") {
+            // Authored with the Compose Remote DSL and played back through
+            // the View-side `RemoteComposePlayer`. The same byte buffer
+            // could ship to a Wear face or Auto cluster — the showcase
+            // renders it on-device so the round-trip is visible.
+            val (tier, accent) = tierAndAccent(points)
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+            ) {
+                RewardsBadge(tier = tier, points = points, accent = accent)
+            }
+        }
         item("rewards-header") {
             Column(verticalArrangement = Arrangement.spacedBy(UmainDimens.S)) {
                 Spacer(modifier = Modifier.height(UmainDimens.S))
@@ -202,6 +216,22 @@ private fun RewardsList(
             items(locked, key = { it.id }) { reward -> RewardRow(reward = reward, unlocked = false) }
         }
     }
+}
+
+/**
+ * Maps the user's loyalty balance to a tier label + accent colour pair the
+ * Compose Remote badge can render. Mirrors the colour mapping used by
+ * [RewardRow] so the in-app and remote surfaces stay in sync.
+ */
+private fun tierAndAccent(points: Int): Pair<String, androidx.compose.ui.graphics.Color> {
+    val tier = RewardTier.values().lastOrNull { it.threshold <= points } ?: RewardTier.Bronze
+    val accent = when (tier) {
+        RewardTier.Bronze -> UmainColors.OrangeDark400
+        RewardTier.Silver -> UmainColors.Neutral05
+        RewardTier.Gold -> UmainColors.Gold400
+        RewardTier.Platinum -> UmainColors.BrownWarm700
+    }
+    return tier.name to accent
 }
 
 @Composable
