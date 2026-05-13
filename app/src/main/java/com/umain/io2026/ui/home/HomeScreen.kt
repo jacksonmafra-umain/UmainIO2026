@@ -2,13 +2,20 @@ package com.umain.io2026.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.LottieConstants
+import com.airbnb.lottie.compose.animateLottieCompositionAsState
+import com.airbnb.lottie.compose.rememberLottieComposition
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -149,12 +156,32 @@ fun HomeScreenContent(
 }
 
 /**
- * Live-update demo card. Each tap calls [onAdvance] which posts (or clears)
- * the order-tracking notification — the user can pull down the shade and
- * watch the progress arc grow.
+ * Live-update demo card. Each tap calls [onAdvance] which posts (or
+ * clears) the order-tracking notification — the user can pull down the
+ * shade and watch the progress arc grow.
+ *
+ * The header decoration is a `track.lottie` animation loaded from
+ * `res/raw` via Airbnb's `lottie-compose`. Behaviour:
+ *
+ *  - When there is no active order, the animation loops forever as a
+ *    tactile invitation to start tracking.
+ *  - Once a [stage] is set, the animation pauses at the matching
+ *    fraction of its timeline (`stage.progressPercent / 100`). The
+ *    Lottie still frame advances with each stage, mirroring the
+ *    widget's still-frame rendering for the same `progressPercent`.
  */
 @Composable
 private fun OrderTrackerTile(stage: OrderStage?, onAdvance: () -> Unit) {
+    val composition by rememberLottieComposition(
+        LottieCompositionSpec.RawRes(com.umain.io2026.R.raw.track),
+    )
+    val animatedProgress by animateLottieCompositionAsState(
+        composition = composition,
+        iterations = if (stage == null) LottieConstants.IterateForever else 1,
+        isPlaying = stage == null,
+    )
+    val displayProgress = if (stage == null) animatedProgress else stage.progressPercent / 100f
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -163,6 +190,17 @@ private fun OrderTrackerTile(stage: OrderStage?, onAdvance: () -> Unit) {
             .padding(UmainDimens.L),
         verticalArrangement = Arrangement.spacedBy(UmainDimens.S),
     ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(140.dp),
+        ) {
+            LottieAnimation(
+                composition = composition,
+                progress = { displayProgress },
+                modifier = Modifier.fillMaxWidth().height(140.dp),
+            )
+        }
         Text(
             text = "Track your last order",
             style = MaterialTheme.typography.headlineLarge,
