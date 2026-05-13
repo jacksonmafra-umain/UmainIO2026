@@ -1,29 +1,18 @@
 # Glance widgets in practice: the bits the docs gloss over
 
-I just spent a week shipping two home-screen widgets for a side project —
-one that surfaces a loyalty-points balance, another that mirrors a live
-order-tracking notification. They share an interesting property: the
-in-app screen, the notification shade and the widget all need to agree
-on the same piece of state, otherwise the user is left wondering which
-surface to believe.
+I was catching up on The Android Show (Developers' Cut 2026) and it turns out my little widget hobby is about to get a lot more crowded. Google just announced that Android Auto is opening up to widgets in a big way, adapting to everything from a Polestar's wide screen to a Mini's round one. If there are 250 million compatible cars out there, that's a lot of dashboards to fill.
 
-I learned a few things along the way that I wish someone had blurted
-out at me on day one. Here they are, in roughly the order I tripped
-over them.
+The purpose of this demo repo is to figure out these "remote" surfaces before they're fully mainstream. We're currently covering two topics:
+1. Jetpack Glance for home-screen (and now car-screen) widgets (this post).
+2. Shipping Compose trees with RemoteCompose (the other post in this folder).
 
-> The code I'm referencing lives in this repo — links to the actual
-> source files appear inline.
+I just spent a week shipping two home-screen widgets for a side project — one that surfaces a loyalty-points balance, another that mirrors a live order-tracking notification. They share an interesting property: the in-app screen, the notification shade and the widget all need to agree on the same piece of state, otherwise the user is left wondering which surface to believe.
 
 ## The 30-second pitch
 
-[Glance](https://developer.android.com/develop/ui/compose/glance) is
-"Compose, but for the surfaces that can't actually run Compose." On the
-home screen, Glance writes your composable tree into a
-[`RemoteViews`](https://developer.android.com/reference/android/widget/RemoteViews)
-hierarchy. That last word matters more than you'd think — RemoteViews
-is a serialised, restricted view tree shipped to the launcher process.
-You don't get to draw arbitrary pixels; you get to *describe* an
-arrangement of system view types and let the launcher render them.
+[Glance](https://developer.android.com/develop/ui/compose/glance) is "Compose, but for the surfaces that can't actually run Compose." On the home screen—and now on the Android Auto dashboard—Glance writes your composable tree into a [`RemoteViews`](https://developer.android.com/reference/android/widget/RemoteViews) hierarchy.
+
+That last word matters more than you'd think — RemoteViews is a serialised, restricted view tree shipped to the launcher process. With the new Android Auto experience, these widgets also get the Material 3 Expressive treatment, meaning they adapt to any screen size or shape. You don't get to draw arbitrary pixels; you get to *describe* an arrangement of system view types and let the car or the phone render them.
 
 Conceptually the API has two pieces:
 
@@ -219,21 +208,16 @@ This is the single fastest iteration loop I've found for widget UI.
 
 ## Where to go from here
 
-- [Glance dev guide](https://developer.android.com/develop/ui/compose/glance)
-  — the canonical starting point.
-- [Glance source tree](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:glance/)
-  — the demos folder under `glance-appwidget/integration-tests/demos/`
-  is gold.
-- [`ImageAppWidget.kt`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:glance/glance-appwidget/integration-tests/demos/src/main/java/androidx/glance/appwidget/demos/ImageAppWidget.kt)
-  — every `ImageProvider` variant in one place.
-- [`ProgressIndicatorAppWidget.kt`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:glance/glance-appwidget/integration-tests/demos/src/main/java/androidx/glance/appwidget/demos/ProgressIndicatorAppWidget.kt)
-  — every Glance progress indicator variant.
-- [Releases page](https://developer.android.com/jetpack/androidx/releases/glance)
-  — version history, including the `1.2.0-rc01` line this project pulls.
+If you're shipping widgets today, Glance is the right call. The rough edges are real but they're well-documented, and the alternative — writing the RemoteViews tree by hand — is the kind of thing you only do once before swearing it off forever.
 
-If you're shipping widgets today, Glance is the right call. The rough
-edges are real but they're well-documented, and the alternative —
-writing the RemoteViews tree by hand — is the kind of thing you only
-do once before swearing it off forever.
+With the 2026 updates, we're looking at a future where your widget might be Sitting next to a Gemini prompt asking to order your usual tacos on DoorDash. They even teased a "Create My Widget" feature where Gemini generates adaptive Glance layouts on the fly. No pressure on us developers, right?
+
+- [The Android Show: Developers' Cut 2026](https://android-developers.googleblog.com/2026/05/the-android-show-developers-cut-2026.html) — where Google told us our cars are now "intelligence systems."
+- [Latest Android Updates](https://developer.android.com/latest-updates) — the official portal for all things new.
+- [Glance dev guide](https://developer.android.com/develop/ui/compose/glance) — the canonical starting point.
+- [Glance source tree](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:glance/) — the integration-tests/demos folder is gold.
+- [`ImageAppWidget.kt`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:glance/glance-appwidget/integration-tests/demos/src/main/java/androidx/glance/appwidget/demos/ImageAppWidget.kt) — every `ImageProvider` variant in one place.
+- [`ProgressIndicatorAppWidget.kt`](https://cs.android.com/androidx/platform/frameworks/support/+/androidx-main:glance/glance-appwidget/integration-tests/demos/src/main/java/androidx/glance/appwidget/demos/ProgressIndicatorAppWidget.kt) — every Glance progress indicator variant.
+- [Releases page](https://developer.android.com/jetpack/androidx/releases/glance) — version history, including the `1.2.0-rc01` line this project pulls.
 
 Catch you on the next widget.
