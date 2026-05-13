@@ -2,26 +2,18 @@ package com.umain.io2026.ui.menu
 
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -33,13 +25,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.skydoves.compose.stability.runtime.TraceRecomposition
 import com.umain.io2026.R
 import com.umain.io2026.data.FakeMenuRepository
-import com.umain.io2026.data.model.MenuCategory
-import com.umain.io2026.platform.FoldingPosture
-import com.umain.io2026.platform.rememberFoldingPosture
 import com.umain.io2026.ui.common.ButtonSpec
 import com.umain.io2026.ui.common.UmainEmptyState
 import com.umain.io2026.ui.theme.UmainColors
@@ -164,142 +152,67 @@ private fun MenuCatalog(
     modifier: Modifier = Modifier,
 ) {
     var selectedCategory by remember { mutableStateOf(FakeMenuRepository.categories.first()) }
-    val posture = rememberFoldingPosture()
     val items = FakeMenuRepository.forCategory(selectedCategory.id)
 
-    if (posture is FoldingPosture.Book) {
-        // Book posture (vertical hinge, two pages side-by-side): render
-        // a left-rail of categories and the grid on the right. The hinge
-        // sits visually between the two panes, matching the reading
-        // experience of an open book. Title bar stays pinned above the
-        // dual-pane layout — there's no single scroll axis that would
-        // naturally carry it off.
-        Column(modifier = modifier) {
-            header()
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
-                    .background(UmainColors.SurfaceMainLayer)
-                    .padding(horizontal = UmainDimens.M),
-            ) {
-                Spacer(modifier = Modifier.width(0.dp))
-                CategoryRail(
-                    categories = FakeMenuRepository.categories,
-                    selected = selectedCategory,
-                    onSelect = { selectedCategory = it },
-                    modifier = Modifier
-                        .width(180.dp)
-                        .fillMaxHeight(),
-                )
-                Spacer(modifier = Modifier.width(UmainDimens.M))
-                MenuItemGrid(
-                    items = items,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                )
-            }
-        }
-    } else {
-        // Non-Book posture (phones, tablets flat, foldables tabletop):
-        // title bar + rounded-top lip + category chips + menu grid all
-        // live inside a single Column + verticalScroll. The previous
-        // LazyVerticalGrid-with-leading-items version did not reliably
-        // carry the title bar with the scroll on every device, so the
-        // catalog now mirrors the FTU branch's structure exactly: one
-        // outer scrollable Column, then a rounded white panel below
-        // the yellow header.
+    // A single Column + verticalScroll carries the entire catalog so
+    // the title bar scrolls with the chips and the menu cards in every
+    // posture and on every device. The earlier Book-posture branch
+    // pinned the title bar above a dual-pane rail/grid layout, which
+    // some flip-style foldables and emulators were falling into even
+    // on regular landscape phones — the inconsistency outweighed the
+    // foldable flourish, so the dual pane was dropped.
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+    ) {
+        header()
+        // The predictive-back peel transform lives on the rounded
+        // white panel rather than the outer scrollable Column —
+        // applying `graphicsLayer` to the verticalScroll modifier
+        // chain blocked the title bar from scrolling on some devices.
+        // The yellow title bar is edge-to-edge, so only the panel
+        // visually needs to peel during a back gesture.
         Column(
-            modifier = modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
+            modifier = Modifier
+                .fillMaxWidth()
+                .graphicsLayer {
+                    val p = peelProgress.coerceIn(0f, 1f)
+                    scaleX = 1f - p * 0.08f
+                    scaleY = 1f - p * 0.08f
+                    translationX = p * 64f
+                    alpha = 1f - p * 0.2f
+                }
+                .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
+                .background(UmainColors.SurfaceMainLayer)
+                .padding(horizontal = UmainDimens.M, vertical = UmainDimens.M),
+            verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
         ) {
-            header()
-            // Apply the predictive-back peel transform to the rounded
-            // white panel (not the outer scrollable Column). Putting
-            // `graphicsLayer` on the verticalScroll Column itself
-            // blocked the title bar from scrolling on some devices.
-            // The peel still looks right since the title bar is yellow
-            // edge-to-edge — only the panel is what visually peels off.
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer {
-                        val p = peelProgress.coerceIn(0f, 1f)
-                        scaleX = 1f - p * 0.08f
-                        scaleY = 1f - p * 0.08f
-                        translationX = p * 64f
-                        alpha = 1f - p * 0.2f
+            CategoryChips(
+                categories = FakeMenuRepository.categories,
+                selected = selectedCategory,
+                onSelect = { selectedCategory = it },
+            )
+            // Render the menu items two-per-row in a non-lazy Column.
+            // The catalog has ~10-30 items per category — non-lazy is
+            // acceptable for a showcase and side-steps the
+            // LazyVerticalGrid-inside-verticalScroll prohibition.
+            items.chunked(2).forEach { row ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(UmainDimens.M),
+                ) {
+                    row.forEach { item ->
+                        Box(modifier = Modifier.weight(1f)) {
+                            MenuItemCard(item)
+                        }
                     }
-                    .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
-                    .background(UmainColors.SurfaceMainLayer)
-                    .padding(horizontal = UmainDimens.M, vertical = UmainDimens.M),
-                verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
-            ) {
-                CategoryChips(
-                    categories = FakeMenuRepository.categories,
-                    selected = selectedCategory,
-                    onSelect = { selectedCategory = it },
-                )
-                // Render the menu items two-per-row in a non-lazy Column.
-                // The catalog has ~10-30 items per category — non-lazy is
-                // acceptable for a showcase and side-steps the
-                // LazyVerticalGrid-inside-verticalScroll prohibition.
-                items.chunked(2).forEach { row ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(UmainDimens.M),
-                    ) {
-                        row.forEach { item ->
-                            Box(modifier = Modifier.weight(1f)) {
-                                MenuItemCard(item)
-                            }
-                        }
-                        if (row.size == 1) {
-                            // Pad the last row so a lone item doesn't
-                            // stretch to fill the full width.
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
+                    if (row.size == 1) {
+                        // Pad the last row so a lone item doesn't
+                        // stretch to fill the full width.
+                        Spacer(modifier = Modifier.weight(1f))
                     }
                 }
-            }
-        }
-    }
-}
-
-/**
- * Vertical list of categories used as the left rail on Book-posture
- * foldables. Visually mirrors [CategoryChips] (same colours, same pill
- * radius) so swapping between postures doesn't feel jarring.
- */
-@Composable
-private fun CategoryRail(
-    categories: List<MenuCategory>,
-    selected: MenuCategory,
-    onSelect: (MenuCategory) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    LazyColumn(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(UmainDimens.Xs),
-    ) {
-        items(items = categories, key = { it.id }) { category ->
-            val background =
-                if (category == selected) UmainColors.Gold400 else UmainColors.SurfaceInteractiveLayer
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(UmainDimens.RadiusXxl))
-                    .background(background)
-                    .clickable { onSelect(category) }
-                    .padding(horizontal = UmainDimens.M, vertical = UmainDimens.S),
-            ) {
-                Text(
-                    text = category.label,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = UmainColors.TextHighEmphasis,
-                )
             }
         }
     }
