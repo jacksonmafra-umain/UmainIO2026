@@ -5,8 +5,10 @@ A small ordering-app prototype that demonstrates the new APIs shipping in
 curated set of Jetpack libraries.
 
 The UI is based on a Figma file (`Browse | Ordering`) describing a
-McDonald's-style ordering experience: profile drawer → title bar → four
-tabs (For You · Menu · Rewards · Mobile Code) → empty / catalog views.
+**WcDonald's** ordering experience (the parody brand from Turning Red
+& friends — the McDonald's M flipped into a W): profile drawer → title
+bar → four tabs (For You · Menu · Rewards · Mobile Code) → empty /
+catalog views.
 
 ## Quick start
 

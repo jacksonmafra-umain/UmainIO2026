@@ -36,8 +36,8 @@ private val LightColors =
 /**
  * Root theme.
  *
- * Dynamic color is intentionally disabled — the brand uses a fixed McDonald's-style
- * gold accent that must not shift with the user's wallpaper.
+ * Dynamic color is intentionally disabled — the brand uses a fixed WcDonald's-style
+ * gold-on-red accent that must not shift with the user's wallpaper.
  */
 @Composable
 fun UmainIO2026Theme(
