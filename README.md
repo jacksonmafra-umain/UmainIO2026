@@ -1,8 +1,8 @@
 # UmainIO2026 — Android 17 showcase
 
 A small ordering-app prototype that demonstrates the new APIs shipping in
-**Android 17 (API 37)** alongside the **AGP 9.2.1** toolchain and a curated
-set of Jetpack libraries.
+**Android 17 (API 37)** alongside the **AGP 9.3.0-alpha04** toolchain and a
+curated set of Jetpack libraries.
 
 The UI is based on a Figma file (`Browse | Ordering`) describing a
 McDonald's-style ordering experience: profile drawer → title bar → four
@@ -29,21 +29,23 @@ provider, then return to the login screen and tap **Sign in**.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — module map of the
   package tree and the responsibilities of each layer.
 - [`docs/INTERACTIONS.md`](docs/INTERACTIONS.md) — Glance widget,
-  Predictive Back, Quick Settings, notifications, share, haptics,
-  splash transition and folding posture — how each works and where to
-  reach them.
+  Predictive Back, Quick Settings, notifications (runtime-permission
+  gate, MetricStyle, Live Updates), share, haptics, splash transition,
+  folding posture, CoordinatorLayout, ConstraintLayout, Compose Remote
+  rewards badge, Car App — how each works and where to reach them.
 
 ## Build matrix
 
 | Tool                  | Version           |
 |-----------------------|-------------------|
-| Android Gradle Plugin | `9.2.1`           |
-| Gradle                | `9.4.1`           |
+| Android Gradle Plugin | `9.3.0-alpha04`   |
+| Gradle                | `9.5.0`           |
 | Kotlin                | `2.3.21`          |
 | Compose BOM           | `2026.05.00`      |
-| compileSdk            | API 36 (minor 1)  |
-| targetSdk             | 36                |
+| compileSdk            | API 37 (minor 0)  |
+| targetSdk             | 37                |
 | minSdk                | 33                |
+| JVM target            | 21                |
 
 ## Showcase libraries
 
@@ -63,8 +65,12 @@ provider, then return to the login screen and tap **Sign in**.
 | `androidx.core:core-performance`                 | `1.0.0`          |
 | `androidx.core:core-role`                        | `1.1.0`          |
 | `androidx.core:core-remoteviews`                 | `1.1.0`          |
-| `androidx.glance:glance-appwidget` + `glance-material3` | `1.2.0`    |
+| `androidx.glance:glance-appwidget` + `glance-material3` | `1.2.0-rc01` |
 | `androidx.security:security-state`               | `1.1.0-beta01`   |
+| `androidx.window:window` + `window-core`         | `1.5.0-rc01`     |
+| `androidx.car.app:app`                           | `1.7.0`          |
+| `androidx.constraintlayout:constraintlayout-compose` | `1.1.1`      |
+| `androidx.compose.remote:remote-creation-compose` + `remote-player-view` + `remote-core` + `remote-player-core` | `1.0.0-alpha010` |
 | `androidx.compose.material3.adaptive:adaptive` + `adaptive-layout` | `1.3.0-beta01` |
 | `androidx.compose.material3:material3-adaptive-navigation-suite` | (BOM-managed) |
 | `androidx.navigation:navigation-compose`         | `2.9.8`          |
@@ -90,3 +96,12 @@ Useful tasks:
 ./gradlew :app:debugStabilityDump   # write the baseline snapshot
 ./gradlew :app:debugStabilityCheck  # validate against it
 ```
+
+## Landscape behaviour
+
+Every signed-in screen renders the title bar **inside** its own
+`verticalScroll` (or `LazyColumn`) so the yellow header is part of the
+scrolling content — pulling up in landscape rolls it off the top and frees
+the viewport for the actual content. The title bar itself collapses to a
+compact ~56dp variant when `LocalConfiguration.current.screenHeightDp` is
+below 500dp.
