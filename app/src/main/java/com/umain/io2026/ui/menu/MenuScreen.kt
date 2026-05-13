@@ -136,45 +136,37 @@ fun MenuScreenContent(
                 }
             }
         } else {
-            // Catalog branch — title bar stays pinned so the category chips
-            // / rail and the grid are the only scrolling surfaces. The
-            // category context is more useful in view than freed-up vertical
-            // space here, since the grid already manages its own scrolling.
-            Column(
-                modifier = Modifier.fillMaxSize(),
+            // Catalog branch — the title bar is rendered as a full-span
+            // leading item inside the grid in non-Book posture so it can
+            // be scrolled off in landscape. Book posture (foldable open
+            // with vertical hinge) keeps the title bar pinned because
+            // both panes have plenty of width and an extra vertical scroll
+            // would feel out of place between the two pages.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        val p = peelProgress.floatValue.coerceIn(0f, 1f)
+                        scaleX = 1f - p * 0.08f
+                        scaleY = 1f - p * 0.08f
+                        translationX = p * 64f
+                        alpha = 1f - p * 0.2f
+                    },
             ) {
-                header()
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
-                        .background(UmainColors.SurfaceMainLayer)
-                        .padding(horizontal = UmainDimens.M)
-                        .graphicsLayer {
-                            // Scale slightly down and shift the page right as the user
-                            // pulls back from the edge — matches the system back
-                            // animation seen on the launcher.
-                            val p = peelProgress.floatValue.coerceIn(0f, 1f)
-                            scaleX = 1f - p * 0.08f
-                            scaleY = 1f - p * 0.08f
-                            translationX = p * 64f
-                            alpha = 1f - p * 0.2f
-                        },
-                ) {
-                    Spacer(modifier = Modifier.height(UmainDimens.DeviceTopGutter))
-                    MenuCatalog(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                    )
-                }
+                MenuCatalog(
+                    header = header,
+                    modifier = Modifier.fillMaxSize(),
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ColumnScope.MenuCatalog(modifier: Modifier = Modifier) {
+private fun MenuCatalog(
+    header: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var selectedCategory by remember { mutableStateOf(FakeMenuRepository.categories.first()) }
     val posture = rememberFoldingPosture()
     val items = FakeMenuRepository.forCategory(selectedCategory.id)
@@ -183,37 +175,87 @@ private fun ColumnScope.MenuCatalog(modifier: Modifier = Modifier) {
         // Book posture (vertical hinge, two pages side-by-side): render
         // a left-rail of categories and the grid on the right. The hinge
         // sits visually between the two panes, matching the reading
-        // experience of an open book.
-        Row(modifier = modifier) {
-            CategoryRail(
-                categories = FakeMenuRepository.categories,
-                selected = selectedCategory,
-                onSelect = { selectedCategory = it },
+        // experience of an open book. Title bar stays pinned above the
+        // dual-pane layout — there's no single scroll axis that would
+        // naturally carry it off.
+        Column(modifier = modifier) {
+            header()
+            Row(
                 modifier = Modifier
-                    .width(180.dp)
-                    .fillMaxHeight(),
-            )
-            Spacer(modifier = Modifier.width(UmainDimens.M))
-            MenuItemGrid(
-                items = items,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-            )
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
+                    .background(UmainColors.SurfaceMainLayer)
+                    .padding(horizontal = UmainDimens.M),
+            ) {
+                Spacer(modifier = Modifier.width(0.dp))
+                CategoryRail(
+                    categories = FakeMenuRepository.categories,
+                    selected = selectedCategory,
+                    onSelect = { selectedCategory = it },
+                    modifier = Modifier
+                        .width(180.dp)
+                        .fillMaxHeight(),
+                )
+                Spacer(modifier = Modifier.width(UmainDimens.M))
+                MenuItemGrid(
+                    items = items,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
+            }
         }
     } else {
-        Column(modifier = modifier) {
-            CategoryChips(
-                categories = FakeMenuRepository.categories,
-                selected = selectedCategory,
-                onSelect = { selectedCategory = it },
-            )
-            Spacer(modifier = Modifier.height(UmainDimens.M))
-            MenuItemGrid(
-                items = items,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        // Non-Book posture (phones, tablets flat, foldables tabletop):
+        // a single LazyVerticalGrid carries the entire screen — title
+        // bar + chips as full-span leading items, then the menu cards
+        // in two columns. The yellow header scrolls off in landscape
+        // as the user pulls up.
+        //
+        // The grid has no horizontal `contentPadding` so the title bar
+        // can render edge-to-edge yellow. Menu cards have their own
+        // internal padding + rounded corners + border, so them
+        // touching the screen edge looks intentional rather than
+        // cramped. Chips are wrapped with their own horizontal padding.
+        MenuItemGrid(
+            items = items,
+            modifier = modifier
+                .fillMaxSize()
+                .background(UmainColors.SurfaceMainLayer),
+            leading = {
+                fullSpanItem(key = "title-bar") { header() }
+                fullSpanItem(key = "rounded-top") {
+                    // Visual lip between the (now-scrolled) yellow header
+                    // and the white panel below — yellow background
+                    // peeks through the rounded top corners of the
+                    // overlaid white box.
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(UmainColors.Gold400),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(UmainDimens.RadiusXl)
+                                .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
+                                .background(UmainColors.SurfaceMainLayer),
+                        )
+                    }
+                }
+                fullSpanItem(key = "category-chips") {
+                    CategoryChips(
+                        categories = FakeMenuRepository.categories,
+                        selected = selectedCategory,
+                        onSelect = { selectedCategory = it },
+                        modifier = Modifier.padding(horizontal = UmainDimens.M),
+                    )
+                }
+                fullSpanItem(key = "chips-grid-gap") {
+                    Spacer(modifier = Modifier.height(UmainDimens.S))
+                }
+            },
+        )
     }
 }
 
