@@ -13,6 +13,23 @@ catalog views.
 ## Quick start
 
 ```bash
+./setup.sh --install-apk
+```
+
+`setup.sh` is a small wrapper that verifies the Android toolchain on
+the host, installs any missing SDK components via `sdkmanager`, builds
+the debug APK and (with `--install-apk`) sideloads it onto the
+connected device or running emulator. Pass `--avd` to also create the
+`UmainIO2026_API37` Android Virtual Device, or `--check` to just
+inspect the toolchain without installing anything. The full
+walkthrough — toolchain matrix, what the script does, and a curated
+`adb` recipe sheet for every showcase feature — lives in
+[`docs/SETUP.md`](docs/SETUP.md).
+
+If your toolchain is already set up, the plain Gradle invocation still
+works:
+
+```bash
 ./gradlew :app:installDebug
 ```
 
@@ -23,6 +40,8 @@ provider, then return to the login screen and tap **Sign in**.
 
 ## Docs
 
+- [`docs/SETUP.md`](docs/SETUP.md) — bring-up guide: toolchain matrix,
+  `./setup.sh` reference, and a per-feature `adb` recipe sheet.
 - [`docs/FLOW.md`](docs/FLOW.md) — end-to-end user flow and how state moves
   between screens.
 - [`docs/RESOURCES.md`](docs/RESOURCES.md) — exhaustive list of every Android
