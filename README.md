@@ -1,4 +1,4 @@
-# UmainIO2026 — Android 17 showcase
+# UmainIO2026 — The Android Show Showcase
 
 I was catching up on
 [The Android Show: Developers' Cut 2026](https://android-developers.googleblog.com/2026/05/the-android-show-developers-cut-2026.html)
@@ -18,6 +18,12 @@ The UI is based on a Figma file (`Browse | Ordering`) describing a
 & friends — the McDonald's M flipped into a W): profile drawer → title
 bar → four tabs (For You · Menu · Rewards · Mobile Code) → empty /
 catalog views.
+
+
+
+
+<img width="524" height="1280" alt="photo_5775983994213174979_y" src="https://github.com/user-attachments/assets/8e6e40c8-08db-4050-b8ff-c8286d993b6f" />
+
 
 ## What the show announced — and what this repo demonstrates
 
