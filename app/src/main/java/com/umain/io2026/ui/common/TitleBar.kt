@@ -53,7 +53,7 @@ fun UmainTitleBar(
     title: String,
     onProfileClick: () -> Unit,
     modifier: Modifier = Modifier,
-    background: Color = UmainColors.Gold400,
+    background: Color = UmainColors.Red500,
     trailing: @Composable () -> Unit = {},
 ) {
     val statusBarPadding: PaddingValues =
@@ -70,7 +70,7 @@ fun UmainTitleBar(
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
-            color = UmainColors.TextConstantDark,
+            color = UmainColors.Neutral00,
             textAlign = TextAlign.Center,
             modifier =
                 Modifier

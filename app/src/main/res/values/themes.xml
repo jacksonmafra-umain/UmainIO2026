@@ -11,7 +11,14 @@
            keeps the dependency surface minimal).
     -->
     <style name="Theme.UmainIO2026" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowLightStatusBar">true</item>
+        <!--
+            `windowLightStatusBar = false` paints the status-bar icons
+            white so they read against the WcDonald's red title bar at
+            the top of every screen. The bottom navigation bar still
+            uses dark icons because the bottom tab pill sits on a white
+            background.
+        -->
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightNavigationBar">true</item>
