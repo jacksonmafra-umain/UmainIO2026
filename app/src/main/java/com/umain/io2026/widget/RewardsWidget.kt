@@ -70,20 +70,28 @@ class RewardsWidget : GlanceAppWidget() {
     }
 }
 
-private val BrandGold = Color(0xFFFFBC0D)
-private val BrandGoldEarned = Color(0xFFFFD24F)
+private val BrandRed = Color(0xFFDA291C)
+private val BrandRedEarned = Color(0xFFB81F12)
+private val BrandGold = Color(0xFFFFC72C)
 private val InkDark = Color(0xFF292929)
 private val InkLight = Color(0xFFFFFFFF)
 
 /**
  * Body of the rewards widget. Top-level so a Glance `@Preview` can render it
  * inside Android Studio without instantiating a `GlanceAppWidget`.
+ *
+ * Container surface is WcDonald's red; the loyalty headline, "Hi
+ * {name}" line and tier-progress caption all paint white on top.
+ * Gold (`BrandGold`) is reserved for the accent layer — the
+ * tier-progress fill and the "Earn +50" pill — so the rewards widget
+ * mirrors the marketing palette where red dominates and yellow
+ * highlights.
  */
 @SuppressLint("RestrictedApi")
 @Composable
 internal fun RewardsWidgetBody(user: User?) {
     val unlockedGoldTier = (user?.loyaltyPoints ?: 0) >= 4500
-    val container = if (unlockedGoldTier) BrandGoldEarned else BrandGold
+    val container = if (unlockedGoldTier) BrandRedEarned else BrandRed
     val openAppAction = actionStartActivity(
         Intent(LocalContext.current, MainActivity::class.java),
     )
@@ -101,7 +109,7 @@ internal fun RewardsWidgetBody(user: User?) {
         Text(
             text = "Umain rewards",
             style = TextStyle(
-                color = ColorProvider(InkDark),
+                color = ColorProvider(InkLight),
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
             ),
@@ -110,7 +118,7 @@ internal fun RewardsWidgetBody(user: User?) {
         Text(
             text = if (user != null) "${user.loyaltyPoints} pts" else "Sign in to see points",
             style = TextStyle(
-                color = ColorProvider(InkDark),
+                color = ColorProvider(InkLight),
                 fontWeight = FontWeight.Bold,
                 fontSize = 28.sp,
             ),
@@ -120,7 +128,7 @@ internal fun RewardsWidgetBody(user: User?) {
         Text(
             text = user?.displayName?.let { "Hi $it" } ?: "Tap to open Umain",
             style = TextStyle(
-                color = ColorProvider(InkDark),
+                color = ColorProvider(InkLight),
                 fontSize = 12.sp,
             ),
         )
@@ -160,14 +168,14 @@ private fun TierProgress(points: Int) {
         LinearProgressIndicator(
             progress = progress,
             modifier = GlanceModifier.fillMaxWidth().height(6.dp),
-            color = ColorProvider(InkDark),
-            backgroundColor = ColorProvider(InkLight),
+            color = ColorProvider(BrandGold),
+            backgroundColor = ColorProvider(InkLight.copy(alpha = 0.4f)),
         )
         Spacer(modifier = GlanceModifier.height(4.dp))
         Text(
             text = caption,
             style = TextStyle(
-                color = ColorProvider(InkDark),
+                color = ColorProvider(InkLight),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
             ),
@@ -179,7 +187,7 @@ private fun TierProgress(points: Int) {
 private fun EarnMorePill() {
     Row(
         modifier = GlanceModifier
-            .background(ColorProvider(InkDark))
+            .background(ColorProvider(BrandGold))
             .cornerRadius(20.dp)
             .padding(horizontal = 14.dp, vertical = 8.dp)
             .clickable(actionRunCallback<IncrementPointsAction>()),
@@ -189,7 +197,7 @@ private fun EarnMorePill() {
             Text(
                 text = "Earn +50",
                 style = TextStyle(
-                    color = ColorProvider(InkLight),
+                    color = ColorProvider(InkDark),
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
                 ),
