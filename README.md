@@ -1,14 +1,42 @@
 # UmainIO2026 — Android 17 showcase
 
-A small ordering-app prototype that demonstrates the new APIs shipping in
-**Android 17 (API 37)** alongside the **AGP 9.3.0-alpha04** toolchain and a
-curated set of Jetpack libraries.
+I was catching up on
+[The Android Show: Developers' Cut 2026](https://android-developers.googleblog.com/2026/05/the-android-show-developers-cut-2026.html)
+and ended up with a long mental list of things I wanted to actually
+*build* against, not just watch announced. UmainIO2026 is that list,
+shipped as a small ordering-app prototype: every surface the show
+called out — App Functions for the system AI assistant, Compose
+Remote for cross-surface UI, Glance widgets that sync with Live
+Update notifications, biometric-compose for the new launcher-shaped
+auth API, Material 3 Adaptive for foldables, the Car App template
+host, the agent-driven Android CLI + Agent Skills — wired up against
+the **Android 17 (API 37)** toolchain so you can read the source,
+run it, and see how the pieces compose.
 
 The UI is based on a Figma file (`Browse | Ordering`) describing a
 **WcDonald's** ordering experience (the parody brand from Turning Red
 & friends — the McDonald's M flipped into a W): profile drawer → title
 bar → four tabs (For You · Menu · Rewards · Mobile Code) → empty /
 catalog views.
+
+## What the show announced — and what this repo demonstrates
+
+| Show topic                                       | This repo                                                                                                                                                                                                                       |
+|--------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **App Functions / Android-MCP**                  | [`platform/appfunctions/BaseUmainAppFunctionService.kt`](app/src/main/java/com/umain/io2026/platform/appfunctions/BaseUmainAppFunctionService.kt) + KSP-generated dispatcher. Walkthrough in [`docs/APPFUNCTIONS.md`](docs/APPFUNCTIONS.md). |
+| **Compose Remote** (Compose tree → bytes → render anywhere) | [`platform/remote/`](app/src/main/java/com/umain/io2026/platform/remote/) — rewards badge authored as a `@RemoteComposable`, played back through an `AndroidView` host. Long-form write-up in [`docs/blog/compose-remote-quickstart.md`](docs/blog/compose-remote-quickstart.md). |
+| **Glance widgets across surfaces (home, Auto, Wear)** | Two widgets — rewards balance with progress bar, order tracking with Lottie still-frames mirroring the Live Update stage. [`docs/blog/glance-widgets-in-practice.md`](docs/blog/glance-widgets-in-practice.md). |
+| **Android CLI + Agent Skills**                   | [`.skills/`](.skills/) (open-standard, multi-agent) + [`./setup.sh --android-cli`](setup.sh) wire-up. Usage guide in [`docs/AGENT_SKILLS.md`](docs/AGENT_SKILLS.md). |
+| **biometric-compose** (`rememberAuthenticationLauncher`) | [`auth/BiometricGate.kt`](app/src/main/java/com/umain/io2026/auth/BiometricGate.kt), drives the second factor on `LoginScreen` after Credential Manager succeeds.                                                            |
+| **Live Update notifications + Progress / MetricStyle** | [`platform/UmainNotifications.kt`](app/src/main/java/com/umain/io2026/platform/UmainNotifications.kt) with the `OrderStage` chain.                                                                                          |
+| **Material 3 Adaptive / NavigationSuiteScaffold** | [`ui/main/MainScaffold.kt`](app/src/main/java/com/umain/io2026/ui/main/MainScaffold.kt) swaps the bottom tab bar for a NavigationRail on medium / expanded windows.                                                              |
+| **Car App template host**                        | [`platform/MobileCodeCarService.kt`](app/src/main/java/com/umain/io2026/platform/MobileCodeCarService.kt) renders the Mobile Code via `MessageTemplate` for Android Auto / Automotive OS.                                          |
+| **WindowManager folding posture**                | [`platform/FoldingPosture.kt`](app/src/main/java/com/umain/io2026/platform/FoldingPosture.kt), gated on `FoldingFeature.isSeparating`.                                                                                              |
+| **Predictive Back gesture**                      | [`ui/menu/MenuScreen.kt`](app/src/main/java/com/umain/io2026/ui/menu/MenuScreen.kt) drives a `graphicsLayer` peel from `PredictiveBackHandler.progress`.                                                                          |
+| **Notification ProgressStyle (Android 17 MetricStyle)** | [`platform/UmainNotifications.kt::attachProgressStyle`](app/src/main/java/com/umain/io2026/platform/UmainNotifications.kt) with a `BigTextStyle` fallback pre-API 37.                                                  |
+
+Pair each row with [`docs/RESOURCES.md`](docs/RESOURCES.md) for the
+exhaustive feature → source-file index.
 
 ## Quick start
 
