@@ -99,13 +99,17 @@ bit — the orientation of the active fold — as a `Flat` / `Book` /
 `Tabletop` sum type. Reachable from any composable via
 `rememberFoldingPosture()`.
 
-The menu catalog reads this state and switches layouts:
+The mapping is gated on `FoldingFeature.isSeparating == true`. Several
+regular phones and emulators report a `FoldingFeature` even when the
+hinge isn't actually splitting the window — accepting that signal made
+the menu catalog flip into a dual-pane layout on landscape phones. Only
+honour a fold that the system has declared as logically separating the
+window into two halves; otherwise treat the device as `Flat`.
 
-- **Flat / Tabletop / regular phone**: horizontal category chips +
-  two-column grid below.
-- **Book** (foldable open, vertical hinge): a left-rail
-  `CategoryRail` and the grid on the right — the hinge sits visually
-  between the two panes.
+The menu catalog itself no longer branches on posture: it always
+renders the single-column scrolling layout (title bar + chips + two-up
+cards) so the yellow header scrolls off in landscape on every device.
+The `FoldingPosture` helper is still wired up for future consumers.
 
 See [`ui/menu/MenuScreen.kt`](../app/src/main/java/com/umain/io2026/ui/menu/MenuScreen.kt).
 
@@ -220,6 +224,28 @@ The Compose Remote compiler plugin currently emits two
 inside `RewardsBadge` — a known false positive from the applier
 inference. Suppressed in the KDoc but not in the file; left as warnings
 so the upstream fix is easy to spot.
+
+## Landscape title bar
+
+Each top-level destination receives a `header: @Composable () -> Unit`
+slot from `DestinationHost` and renders the bar as the first child of
+its own scrolling container — `Column.verticalScroll` for Home,
+Rewards, Mobile Code and the menu catalog/FTU branch. The title bar
+therefore scrolls together with the page content; pulling up in
+landscape rolls the yellow header off the top.
+
+The bar itself collapses to a compact metrics variant when
+`LocalConfiguration.current.screenHeightDp < 500`:
+
+| Metric                  | Tall window | Short window |
+|-------------------------|------------:|-------------:|
+| Title text top padding  | 68dp        | 16dp         |
+| Title text bottom padding | 58dp      | 16dp         |
+| Profile bubble size     | 52dp        | 40dp         |
+| Profile bubble icon     | 36dp (≈70%) | 28dp (≈70%)  |
+| Total bar height (≈)    | 170dp       | 56dp         |
+
+Source: [`ui/common/TitleBar.kt::titleBarMetrics`](../app/src/main/java/com/umain/io2026/ui/common/TitleBar.kt).
 
 ## ConstraintLayout — `ProfileHeader`
 
