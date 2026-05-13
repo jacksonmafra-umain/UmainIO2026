@@ -31,10 +31,10 @@ through the `glance-appwidget-preview` artifact.
 [`widget/OrderTrackingWidget.kt`](../app/src/main/java/com/umain/io2026/widget/OrderTrackingWidget.kt)
 mirrors the Live Update notification on the home screen. It reads
 [`OrderTrackingRepository.currentStage`](../app/src/main/java/com/umain/io2026/data/OrderTrackingRepository.kt)
-and renders the matching pictogram, headline, detail line and a
-`LinearProgressIndicator` filled to the stage's `progressPercent`
-(Received 10 → Cooking 45 → Bagging 75 → Out for delivery 90 →
-Delivered 100). The widget tap opens [`MainActivity`](../app/src/main/java/com/umain/io2026/MainActivity.kt);
+and renders a headline, detail line and a `LinearProgressIndicator`
+filled to the stage's `progressPercent` (Received 10 → Cooking 45 →
+Bagging 75 → Out for delivery 90 → Delivered 100). The widget tap
+opens [`MainActivity`](../app/src/main/java/com/umain/io2026/MainActivity.kt);
 the empty state invites the user to start tracking from inside the app.
 
 The repository is the single source of truth shared by three surfaces:
@@ -46,7 +46,28 @@ The repository is the single source of truth shared by three surfaces:
 Whenever the user taps the in-app tile, `HomeScreen` writes the new
 stage to `OrderTrackingRepository`, posts the matching notification
 and calls `OrderTrackingWidget().updateAll(context)` so every
-installed widget instance re-renders with the new snapshot.
+installed widget instance re-renders with the new snapshot. Both
+widgets also observe their `StateFlow`s via `collectAsState` inside
+`provideContent`, so further emissions trigger a recomposition while
+the widget session is alive without any extra plumbing.
+
+### Lottie animation on the order surfaces
+
+The user-supplied [`res/raw/track.lottie`](../app/src/main/res/raw/track.lottie)
+ships as a `.lottie` (dotLottie zip) and is loaded through Airbnb's
+`lottie-compose:6.7.1`. The Lottie appears on two surfaces, both
+driven by `OrderStage.progressFraction()` so they always agree:
+
+- **In-app tile** — `HomeScreen.OrderTrackerTile` plays the animation
+  live. When no stage is active the composition loops as a "tap to
+  start" cue; once a stage is set, the animation pauses at the matching
+  fraction of its timeline (`stage.progressPercent / 100`).
+- **Widget** — RemoteViews cannot host the `LottieAnimationView`
+  custom view, so [`LottieFrameRenderer`](../app/src/main/java/com/umain/io2026/widget/LottieFrameRenderer.kt)
+  draws a single frame of the same composition at the stage's progress
+  to a `Bitmap`, which `OrderTrackingWidget` then surfaces through
+  `androidx.glance.ImageProvider`. The still frame updates with every
+  stage advance even though it cannot animate continuously.
 
 ## Haptics
 

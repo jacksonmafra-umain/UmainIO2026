@@ -79,6 +79,7 @@ provider, then return to the login screen and tap **Sign in**.
 | `androidx.activity:activity-compose`             | `1.13.0`         |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | `1.11.0`       |
 | `com.github.skydoves:compose-stability-runtime`  | `0.7.4`          |
+| `com.airbnb.android:lottie` + `:lottie-compose`  | `6.7.1`          |
 
 ## Compose stability analyzer
 
