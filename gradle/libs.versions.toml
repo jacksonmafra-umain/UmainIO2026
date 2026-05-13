@@ -55,6 +55,12 @@ carApp = "1.7.0"
 # latest published release on Google Maven as of this commit.
 composeRemote = "1.0.0-alpha010"
 
+# App Functions — alpha. Exposes app capabilities as typed,
+# schema-driven entry points the system AI assistant (Gemini) can
+# invoke. The compiler artifact runs through KSP.
+appfunctions = "1.0.0-alpha09"
+ksp = "2.3.7"
+
 # Coroutines
 coroutines = "1.11.0"
 
@@ -123,6 +129,14 @@ androidx-window-core = { group = "androidx.window", name = "window-core", versio
 # Car App — Android Auto / Automotive OS template host
 androidx-car-app = { group = "androidx.car.app", name = "app", version.ref = "carApp" }
 
+# App Functions — runtime, annotation surface and KSP compiler.
+# `appfunctions` ships the AppFunctionService base class (API 36+);
+# `appfunctions-service` carries the @AppFunction annotation that the
+# compiler uses to generate dispatch glue.
+androidx-appfunctions = { group = "androidx.appfunctions", name = "appfunctions", version.ref = "appfunctions" }
+androidx-appfunctions-service = { group = "androidx.appfunctions", name = "appfunctions-service", version.ref = "appfunctions" }
+androidx-appfunctions-compiler = { group = "androidx.appfunctions", name = "appfunctions-compiler", version.ref = "appfunctions" }
+
 # Compose Remote — Compose-shaped document rendering on remote surfaces.
 # The published artifact suffix is `-compose` on both halves; the older
 # unsuffixed group is not published. `remote-player-view` ships the
@@ -163,3 +177,4 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 stability-analyzer = { id = "com.github.skydoves.compose.stability.analyzer", version.ref = "stabilityAnalyzer" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

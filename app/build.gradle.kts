@@ -14,6 +14,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.stability.analyzer)
+    alias(libs.plugins.ksp)
 }
 
 // All SDK / version / JVM-target numbers live in `gradle/libs.versions.toml`
@@ -154,6 +155,13 @@ dependencies {
     implementation(libs.androidx.compose.remote.player.view)
     implementation(libs.androidx.compose.remote.core)
     implementation(libs.androidx.compose.remote.player.core)
+
+    // App Functions — exposes app capabilities to the system AI assistant
+    // (Gemini) through a typed schema. The compiler artifact runs through
+    // KSP and generates the metadata XML that ships inside the APK.
+    implementation(libs.androidx.appfunctions)
+    implementation(libs.androidx.appfunctions.service)
+    ksp(libs.androidx.appfunctions.compiler)
 
     // Auth: Credential Manager + Biometrics + Security state
     implementation(libs.androidx.biometric)
