@@ -60,12 +60,16 @@ import com.umain.io2026.ui.theme.UmainIO2026Theme
  */
 @Composable
 @TraceRecomposition(tag = "MenuScreen")
-fun MenuScreen(modifier: Modifier = Modifier) {
+fun MenuScreen(
+    modifier: Modifier = Modifier,
+    header: @Composable () -> Unit = {},
+) {
     var locationEnabled by rememberSaveable { mutableStateOf(false) }
     MenuScreenContent(
         locationEnabled = locationEnabled,
         onEnableLocation = { locationEnabled = true },
         onExitCatalog = { locationEnabled = false },
+        header = header,
         modifier = modifier,
     )
 }
@@ -77,6 +81,7 @@ fun MenuScreenContent(
     onEnableLocation: () -> Unit,
     onExitCatalog: () -> Unit,
     modifier: Modifier = Modifier,
+    header: @Composable () -> Unit = {},
 ) {
     // Predictive Back showcase. When the user is inside the catalog and
     // gestures back from the screen edge, peel the catalog away with the
@@ -102,31 +107,24 @@ fun MenuScreenContent(
             .fillMaxSize()
             .background(UmainColors.SurfaceBottomLayer),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
-                .background(UmainColors.SurfaceMainLayer)
-                .padding(horizontal = UmainDimens.M)
-                .graphicsLayer {
-                    // Scale slightly down and shift the page right as the user
-                    // pulls back from the edge — matches the system back
-                    // animation seen on the launcher.
-                    val p = peelProgress.floatValue.coerceIn(0f, 1f)
-                    scaleX = 1f - p * 0.08f
-                    scaleY = 1f - p * 0.08f
-                    translationX = p * 64f
-                    alpha = 1f - p * 0.2f
-                },
-        ) {
-            Spacer(modifier = Modifier.height(UmainDimens.DeviceTopGutter))
-
-            if (!locationEnabled) {
-                // The FTU empty state (illustration + title + body + two
-                // CTAs) overflows the available height in landscape. Wrap
-                // it in its own scrollable column so every CTA stays
-                // reachable; the catalog branch below keeps weight(1f).
-                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+        if (!locationEnabled) {
+            // FTU branch — title bar + rounded white panel + empty state all
+            // scroll together so the user can pull the yellow header off in
+            // landscape and still reach every CTA.
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                header()
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
+                        .background(UmainColors.SurfaceMainLayer)
+                        .padding(horizontal = UmainDimens.M),
+                ) {
+                    Spacer(modifier = Modifier.height(UmainDimens.DeviceTopGutter))
                     UmainEmptyState(
                         illustrationRes = R.drawable.illustration_big_mac,
                         title = "Start your order",
@@ -136,12 +134,40 @@ fun MenuScreenContent(
                         secondaryAction = ButtonSpec(label = "Enable location services", onClick = onEnableLocation),
                     )
                 }
-            } else {
-                MenuCatalog(
+            }
+        } else {
+            // Catalog branch — title bar stays pinned so the category chips
+            // / rail and the grid are the only scrolling surfaces. The
+            // category context is more useful in view than freed-up vertical
+            // space here, since the grid already manages its own scrolling.
+            Column(
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                header()
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                )
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
+                        .background(UmainColors.SurfaceMainLayer)
+                        .padding(horizontal = UmainDimens.M)
+                        .graphicsLayer {
+                            // Scale slightly down and shift the page right as the user
+                            // pulls back from the edge — matches the system back
+                            // animation seen on the launcher.
+                            val p = peelProgress.floatValue.coerceIn(0f, 1f)
+                            scaleX = 1f - p * 0.08f
+                            scaleY = 1f - p * 0.08f
+                            translationX = p * 64f
+                            alpha = 1f - p * 0.2f
+                        },
+                ) {
+                    Spacer(modifier = Modifier.height(UmainDimens.DeviceTopGutter))
+                    MenuCatalog(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                    )
+                }
             }
         }
     }
