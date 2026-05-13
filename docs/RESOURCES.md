@@ -14,18 +14,19 @@ library cited in the brief to the source file that uses it.
 | Background audio hardening | brief | n/a — the app does no background playback |
 | Predictive back gesture | brief | `application android:enableOnBackInvokedCallback="true"` in manifest |
 
-> The project still uses `compileSdk = release(36) { minorApiLevel = 1 }`. To
-> opt into the strict Android 17 behaviours listed above, bump that to
-> `release(37)` once the supporting platform JAR is installed locally — the
-> code is already written to survive the move.
+> The project compiles against `compileSdk = release(37) { minorApiLevel = 0 }`
+> (the `platforms;android-37.0` SDK image). Bump `appCompileSdkMinor` to
+> `1` in `gradle/libs.versions.toml` once a `platforms;android-37.1` image
+> ships in the SDK manager.
 
 ## AGP / Gradle / Kotlin
 
 | Tool | Version | Source |
 |---|---|---|
-| Android Gradle Plugin | `9.2.1` | `gradle/libs.versions.toml` |
-| Gradle wrapper | `9.4.1` | `gradle/wrapper/gradle-wrapper.properties` |
+| Android Gradle Plugin | `9.3.0-alpha04` | `gradle/libs.versions.toml` |
+| Gradle wrapper | `9.5.0` | `gradle/wrapper/gradle-wrapper.properties` |
 | Kotlin | `2.3.21` | `gradle/libs.versions.toml` |
+| JVM target | `21` | `gradle/libs.versions.toml` (`jvmTarget`) |
 
 ## Jetpack libraries
 
@@ -46,7 +47,7 @@ library cited in the brief to the source file that uses it.
 | `androidx.collection:collection-ktx` | `1.6.0` | `data/FakeMenuRepository.kt` — `MutableScatterMap` builds two read-only `ScatterMap` indexes (`itemsByCategory`, `itemById`) so the menu grid and the new `findById` lookup are O(1) instead of linear scans |
 | `androidx.car.app:app` | `1.7.0` | `platform/MobileCodeCarService.kt` — `CarAppService` + `MessageTemplate`-rendering `MobileCodeCarScreen`; manifest declares the Auto/Automotive uses-feature flags + the `androidx.car.app.minCarApiLevel` meta-data |
 | `com.google.guava:guava` | `33.4.0-android` | classpath dep so `androidx.concurrent` can resolve the `com.google.common.util.concurrent.ListenableFuture` interface it compiles against |
-| `androidx.compose.remote:remote-creation` + `remote-player` | `1.0.0-alpha04` | **catalog only** — alpha API surface still volatile, no consumer in `app/build.gradle.kts` yet |
+| `androidx.compose.remote:remote-creation-compose` + `remote-player-view` + `remote-core` + `remote-player-core` | `1.0.0-alpha010` | `platform/remote/RewardsBadgeRemoteDoc.kt` (creation DSL) + `platform/remote/RewardsBadge.kt` (AndroidView host of `RemoteComposePlayer`) — rewards tier badge authored as a portable Compose Remote document and played back on-device |
 | `androidx.core:core-ktx` | `1.18.0` | `MainActivity.kt`, `ui/common/TitleBar.kt` (`statusBars`) |
 | `androidx.core:core-splashscreen` | `1.2.0` | `MainActivity.kt` + `res/values/themes.xml` |
 | `androidx.core:core-google-shortcuts` | `1.2.0-alpha01` | `platform/MobileCodeShortcut.kt` — publishes the Mobile Code dynamic shortcut via `ShortcutManagerCompat.pushDynamicShortcut` |
@@ -55,7 +56,7 @@ library cited in the brief to the source file that uses it.
 | `androidx.core:core-remoteviews` | `1.1.0` | Glance widget renders into `RemoteViews` under the hood — this is the matching Jetpack runtime |
 | `androidx.glance:glance-appwidget` + `glance-material3` | `1.2.0-rc01` | `widget/RewardsWidget.kt` + `widget/RewardsWidgetReceiver.kt` — Glance home-screen widget with `actionStartActivity` + `actionRunCallback` interactions and tier-driven color shift |
 | `androidx.glance:glance-preview` + `glance-appwidget-preview` | `1.2.0-rc01` (debug-only) | three `androidx.glance.preview.Preview` blocks in `widget/RewardsWidget.kt` covering partial / gold-tier / guest states |
-| `androidx.window:window` + `window-core` | `1.5.0-rc01` | `platform/FoldingPosture.kt` — `WindowInfoTracker`-backed Flat / Book / Tabletop sum type, consumed by `MenuCatalog` to switch into a left-rail / grid split on Book posture |
+| `androidx.window:window` + `window-core` | `1.5.0-rc01` | `platform/FoldingPosture.kt` — `WindowInfoTracker`-backed Flat / Book / Tabletop sum type gated on `FoldingFeature.isSeparating`. Wired up for any future consumer; the menu catalog no longer branches on posture so it renders a consistent scrolling layout on every device |
 | `androidx.constraintlayout:constraintlayout-compose` | `1.1.1` | `ui/profile/ProfileDrawer.kt::ProfileHeader` — packed vertical chain + barrier-style anchors so the avatar centres against a variable-line text column |
 | `androidx.security:security-state` | `1.1.0-beta01` | `platform/SecurityStateLogger.kt` — surfaces the device's Security Patch Level on launch |
 | `androidx.navigation:navigation-compose` | `2.9.8` | `navigation/AppNavGraph.kt` |
@@ -127,12 +128,6 @@ annotated with `@TraceRecomposition` — that wires up `UserRepository` /
 | `androidx.glance:glance-wear` | Needs a Wear OS target — separate sourceset / module. |
 | `core-animation` | The screens already use Compose's `animate*AsState`, `rememberInfiniteTransition` and `spring()`. Pulling `core-animation` would duplicate the surface without a feature to drive it. |
 | `com.google.android.material:material` | Carrying the XML Material library only to use `SwipeDismissBehavior` on the CoordinatorLayout would balloon the APK. The custom `LiftOnDragBehavior` in `CoordinatorBanner.kt` showcases the Behavior contract without it. |
-
-### Catalog-only
-
-| Library | Reason |
-|---|---|
-| `androidx.compose.remote:remote-creation` + `remote-player` | Alpha API surface still in flux. Catalog entry is wired so flipping the implementation on is one line in `app/build.gradle.kts` once the API stabilises. |
 
 Add any of them later by following the same pattern as the Glance receiver
 in `widget/`.
