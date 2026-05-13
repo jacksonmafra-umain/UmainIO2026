@@ -34,14 +34,14 @@ Tapping **Sign out** in the profile drawer reverses the flow.
 
 ```
 MainScaffold
-├── Title bar (UmainTitleBar)              ← gold band + floating profile bubble
-├── Body (selected destination)
-│   ├── For You   → HomeScreen
-│   ├── Menu      → MenuScreen (FTU empty state ↔ catalog)
-│   ├── Rewards   → RewardsScreen
-│   └── Mobile Code → MobileCodeScreen
-├── Bottom tab bar (UmainBottomTabBar)     ← floating pill, spring-snap selection
-└── Profile drawer (ProfileDrawerContent)  ← swiped in from left / opened by bubble
+├── (no topBar slot — title bar is rendered inside each screen)
+├── DestinationHost                         ← passes header() into the screen
+│   ├── For You   → HomeScreen(header)
+│   ├── Menu      → MenuScreen(header)  (FTU empty state ↔ catalog)
+│   ├── Rewards   → RewardsScreen(header)
+│   └── Mobile Code → MobileCodeScreen(header)
+├── Bottom tab bar (UmainBottomTabBar)      ← floating pill, spring-snap selection
+└── Profile drawer (ProfileDrawerContent)   ← swiped in from left / opened by bubble
 ```
 
 - Tapping the **profile bubble** opens a `ModalNavigationDrawer` (the
@@ -49,6 +49,11 @@ MainScaffold
   surfaces user info, navigation entries and the **Sign out** action.
 - The selected destination is stored in `rememberSaveable` so it survives
   configuration changes.
+- Each screen renders `header()` as the first child of its own
+  `Column.verticalScroll` (or `LazyColumn`), so the yellow title bar
+  scrolls together with the page content. In landscape the user pulls
+  the header off-screen to free the viewport for the menu / cards /
+  buttons below.
 
 ## State ownership
 
