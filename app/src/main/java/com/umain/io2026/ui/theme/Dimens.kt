@@ -3,12 +3,14 @@ package com.umain.io2026.ui.theme
 import androidx.compose.ui.unit.dp
 
 /**
- * Spacing and radius scale.
+ * Spacing, gutter, decoration and radius tokens.
  *
- * Naming follows the Figma `xxs / xs / s / m / l / xl` t-shirt sizes.
+ * Spacing follows the Figma `xxs / xs / s / m / l / xl` t-shirt sizes;
+ * the remaining values are grouped by role — device gutters, title-bar
+ * metrics, tab-bar metrics, corner radii, strokes and the empty-state
+ * illustration size.
  */
 object UmainDimens {
-    // Spacing
     val Xxs = 4.dp
     val Xs = 8.dp
     val S = 12.dp
@@ -17,28 +19,22 @@ object UmainDimens {
     val Xl = 32.dp
     val Xxl = 48.dp
 
-    // Device gutters
     val DeviceTopGutter = 16.dp
     val DeviceSideGutter = 16.dp
 
-    // Title-bar
     val TitleBarPaddingTop = 68.dp
     val TitleBarPaddingBottom = 58.dp
     val TitleBarActionsPaddingTop = 60.dp
     val TitleBarActionSize = 52.dp
     val TitleBarActionIconSize = 36.dp
 
-    // Tab-bar
     val TabBarItemIconSize = 28.dp
 
-    // Radii
     val RadiusXl = 40.dp
     val RadiusXxl = 80.dp
     val RadiusM = 12.dp
 
-    // Stroke
     val StrokeDefault = 2.dp
 
-    // Illustration
     val EmptyStateIllustrationSize = 200.dp
 }

@@ -7,10 +7,11 @@ import androidx.compose.ui.graphics.Color
  * `Browse | Ordering` (node `10154-71324`).
  *
  * The token names mirror the Figma variable hierarchy so a designer
- * inspecting the file can match each value 1:1.
+ * inspecting the file can match each value 1:1. The values are grouped
+ * by role — brand solids, grayscale, text, surface, borders, fills and
+ * shadow.
  */
 object UmainColors {
-    // Brand solids
     val Gold400 = Color(0xFFFFBC0D)
     val OrangeDark400 = Color(0xFFEC9D47)
     val Green400 = Color(0xFF9CC93A)
@@ -18,33 +19,28 @@ object UmainColors {
     val Tan200 = Color(0xFFEDC8A3)
     val Red500 = Color(0xFFDB0007)
 
-    // Grayscale
     val Neutral00 = Color(0xFFFFFFFF)
     val Neutral05 = Color(0xFFADADAD)
     val Neutral06 = Color(0xFF909090)
     val Neutral08 = Color(0xFF606060)
 
-    // Text
     val TextConstantDark = Color(0xFF292929)
     val TextHighEmphasis = Color(0xFF292929)
     val TextMediumEmphasis = Color(0xFF606060)
 
-    // Surface
     val SurfaceMainLayer = Color(0xFFFFFFFF)
     val SurfaceBottomLayer = Color(0xFFF1F1F1)
     val SurfaceTopLayer = Color(0xFFFFFFFF)
     val SurfaceInteractiveLayer = Color(0xFFF5F5F5)
-    val TabBarDefault = Color(0xE5FFFFFF) // white at 90%
+    /** White at 90% alpha — used for the floating tab bar background. */
+    val TabBarDefault = Color(0xE5FFFFFF)
 
-    // Borders
     val BorderButtonSecondary = Color(0xFFD6D6D6)
     val BorderDarkModeOnly = Color(0x00FFFFFF)
 
-    // Fills
     val FillButtonPrimary = Color(0xFFFFBC0D)
     val FillButtonSecondary = Color(0xFFF1F1F1)
     val FillConstantDark = Color(0xFF292929)
 
-    // Shadow
     val ShadowDefault = Color(0x26292929)
 }

@@ -49,20 +49,23 @@ fun rememberFoldingPosture(): FoldingPosture {
     return flow.collectAsState(initial = FoldingPosture.Flat).value
 }
 
+/**
+ * Internal flow that maps each emitted `WindowLayoutInfo` to a
+ * [FoldingPosture].
+ *
+ * Gated on `FoldingFeature.isSeparating == true`. Several regular phones
+ * and emulators report a `FoldingFeature` even when the hinge isn't
+ * actually splitting the window — accepting that signal would force
+ * dual-pane layouts on a landscape phone. Treat any non-separating fold
+ * as `Flat` and only map orientation when the system has logically
+ * partitioned the window into two halves.
+ */
 private fun foldingPostureFlow(activity: Activity): Flow<FoldingPosture> =
     WindowInfoTracker.getOrCreate(activity)
         .windowLayoutInfo(activity)
         .map { info ->
             val fold = info.displayFeatures.firstOrNull { it is FoldingFeature } as? FoldingFeature
                 ?: return@map FoldingPosture.Flat
-            // Some non-foldable phones (and emulators) report a
-            // `FoldingFeature` even though the hinge isn't actively
-            // splitting the window — picking up that signal turns the
-            // catalog into a dual-pane layout on a regular phone in
-            // landscape, which then keeps the title bar pinned. Only
-            // honour a fold that is `isSeparating == true`, i.e. the
-            // device is held in book / tabletop mode and the system has
-            // logically partitioned the window into two halves.
             if (!fold.isSeparating) return@map FoldingPosture.Flat
             when (fold.orientation) {
                 FoldingFeature.Orientation.VERTICAL -> FoldingPosture.Book
