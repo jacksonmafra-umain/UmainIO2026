@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -88,21 +86,16 @@ private fun CategoryChip(
 }
 
 /**
- * Two-column grid of menu items.
- *
- * @param items The menu items to render as 2-column cards.
- * @param modifier Modifier applied to the underlying `LazyVerticalGrid`.
- * @param leading Optional full-span header content rendered above the
- *   first card. Useful for callers that want the title bar and category
- *   chips to scroll *with* the grid in landscape rather than stay pinned
- *   above it — the screen-level catalog uses this hook in non-Book
- *   posture so the yellow title bar can be pulled off-screen.
+ * Two-column grid of menu items. Used by the Book-posture catalog branch
+ * (foldable open with a vertical hinge) where the dual-pane layout has
+ * room for a dedicated lazy grid. Other postures render the grid as a
+ * non-lazy `Column` of `Row` pairs inside the screen-level verticalScroll
+ * so the title bar can scroll along with the menu cards.
  */
 @Composable
 fun MenuItemGrid(
     items: List<MenuItem>,
     modifier: Modifier = Modifier,
-    leading: LazyGridScope.() -> Unit = {},
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -110,22 +103,12 @@ fun MenuItemGrid(
         horizontalArrangement = Arrangement.spacedBy(UmainDimens.M),
         modifier = modifier.fillMaxWidth(),
     ) {
-        leading()
         items(items = items, key = { it.id }) { item -> MenuItemCard(item) }
     }
 }
 
-/**
- * `LazyGridScope` helper for callers that want to render a single Composable
- * across every column of a [LazyVerticalGrid]. Used by [MenuItemGrid]'s
- * `leading` slot for the scrolling title bar + category chips.
- */
-fun LazyGridScope.fullSpanItem(key: Any? = null, content: @Composable () -> Unit) {
-    item(span = { GridItemSpan(maxLineSpan) }, key = key) { content() }
-}
-
 @Composable
-private fun MenuItemCard(item: MenuItem) {
+internal fun MenuItemCard(item: MenuItem) {
     Column(
         modifier =
             Modifier

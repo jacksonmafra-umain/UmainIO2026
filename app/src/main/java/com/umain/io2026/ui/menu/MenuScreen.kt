@@ -207,55 +207,55 @@ private fun MenuCatalog(
         }
     } else {
         // Non-Book posture (phones, tablets flat, foldables tabletop):
-        // a single LazyVerticalGrid carries the entire screen — title
-        // bar + chips as full-span leading items, then the menu cards
-        // in two columns. The yellow header scrolls off in landscape
-        // as the user pulls up.
-        //
-        // The grid has no horizontal `contentPadding` so the title bar
-        // can render edge-to-edge yellow. Menu cards have their own
-        // internal padding + rounded corners + border, so them
-        // touching the screen edge looks intentional rather than
-        // cramped. Chips are wrapped with their own horizontal padding.
-        MenuItemGrid(
-            items = items,
+        // title bar + rounded-top lip + category chips + menu grid all
+        // live inside a single Column + verticalScroll. The previous
+        // LazyVerticalGrid-with-leading-items version did not reliably
+        // carry the title bar with the scroll on every device, so the
+        // catalog now mirrors the FTU branch's structure exactly: one
+        // outer scrollable Column, then a rounded white panel below
+        // the yellow header.
+        Column(
             modifier = modifier
                 .fillMaxSize()
-                .background(UmainColors.SurfaceMainLayer),
-            leading = {
-                fullSpanItem(key = "title-bar") { header() }
-                fullSpanItem(key = "rounded-top") {
-                    // Visual lip between the (now-scrolled) yellow header
-                    // and the white panel below — yellow background
-                    // peeks through the rounded top corners of the
-                    // overlaid white box.
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .background(UmainColors.Gold400),
+                .verticalScroll(rememberScrollState()),
+        ) {
+            header()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
+                    .background(UmainColors.SurfaceMainLayer)
+                    .padding(horizontal = UmainDimens.M, vertical = UmainDimens.M),
+                verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
+            ) {
+                CategoryChips(
+                    categories = FakeMenuRepository.categories,
+                    selected = selectedCategory,
+                    onSelect = { selectedCategory = it },
+                )
+                // Render the menu items two-per-row in a non-lazy Column.
+                // The catalog has ~10-30 items per category — non-lazy is
+                // acceptable for a showcase and side-steps the
+                // LazyVerticalGrid-inside-verticalScroll prohibition.
+                items.chunked(2).forEach { row ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(UmainDimens.M),
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(UmainDimens.RadiusXl)
-                                .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
-                                .background(UmainColors.SurfaceMainLayer),
-                        )
+                        row.forEach { item ->
+                            Box(modifier = Modifier.weight(1f)) {
+                                MenuItemCard(item)
+                            }
+                        }
+                        if (row.size == 1) {
+                            // Pad the last row so a lone item doesn't
+                            // stretch to fill the full width.
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
                     }
                 }
-                fullSpanItem(key = "category-chips") {
-                    CategoryChips(
-                        categories = FakeMenuRepository.categories,
-                        selected = selectedCategory,
-                        onSelect = { selectedCategory = it },
-                        modifier = Modifier.padding(horizontal = UmainDimens.M),
-                    )
-                }
-                fullSpanItem(key = "chips-grid-gap") {
-                    Spacer(modifier = Modifier.height(UmainDimens.S))
-                }
-            },
-        )
+            }
+        }
     }
 }
 
