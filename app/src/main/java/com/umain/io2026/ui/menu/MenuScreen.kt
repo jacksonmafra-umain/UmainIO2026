@@ -213,19 +213,25 @@ private fun MenuCatalog(
         Column(
             modifier = modifier
                 .fillMaxSize()
-                .graphicsLayer {
-                    val p = peelProgress.coerceIn(0f, 1f)
-                    scaleX = 1f - p * 0.08f
-                    scaleY = 1f - p * 0.08f
-                    translationX = p * 64f
-                    alpha = 1f - p * 0.2f
-                }
                 .verticalScroll(rememberScrollState()),
         ) {
             header()
+            // Apply the predictive-back peel transform to the rounded
+            // white panel (not the outer scrollable Column). Putting
+            // `graphicsLayer` on the verticalScroll Column itself
+            // blocked the title bar from scrolling on some devices.
+            // The peel still looks right since the title bar is yellow
+            // edge-to-edge — only the panel is what visually peels off.
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .graphicsLayer {
+                        val p = peelProgress.coerceIn(0f, 1f)
+                        scaleX = 1f - p * 0.08f
+                        scaleY = 1f - p * 0.08f
+                        translationX = p * 64f
+                        alpha = 1f - p * 0.2f
+                    }
                     .clip(RoundedCornerShape(topStart = UmainDimens.RadiusXl, topEnd = UmainDimens.RadiusXl))
                     .background(UmainColors.SurfaceMainLayer)
                     .padding(horizontal = UmainDimens.M, vertical = UmainDimens.M),
