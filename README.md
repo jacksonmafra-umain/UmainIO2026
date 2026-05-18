@@ -68,6 +68,10 @@ provider, then return to the login screen and tap **Sign in**.
 
 ## Docs
 
+- [`docs/PRESENTATION.md`](docs/PRESENTATION.md) — presenter's
+  walkthrough for demoing the project to a team. "Show / Say" beats
+  for each surface plus the recovery cheat sheet when something
+  misbehaves on stage.
 - [`docs/SETUP.md`](docs/SETUP.md) — bring-up guide: toolchain matrix,
   `./setup.sh` reference, the Android CLI + Agent Skills install
   story, and a per-feature `adb` recipe sheet.
