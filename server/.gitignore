@@ -1,0 +1,17 @@
+# Gradle
+.gradle/
+build/
+out/
+.kotlin/
+
+# Runtime logs (written by ../update_server.sh into this directory)
+server.log
+
+# IDE — IntelliJ project files live at the repo root under /.idea/, but
+# a nested `.idea/` can sneak in when the server module is opened as a
+# standalone project from this directory.
+.idea/
+*.iml
+
+# OS
+.DS_Store
