@@ -34,6 +34,7 @@ import com.umain.io2026.ui.common.UmainTitleBar
 import com.umain.io2026.ui.home.HomeScreen
 import com.umain.io2026.ui.menu.MenuScreen
 import com.umain.io2026.ui.mobilecode.MobileCodeScreen
+import com.umain.io2026.ui.profile.DynamicProfileHost
 import com.umain.io2026.ui.profile.ProfileDrawerContent
 import com.umain.io2026.ui.rewards.RewardsScreen
 import kotlinx.coroutines.launch
@@ -71,9 +72,15 @@ fun MainScaffold(
 
     val isCompact = LocalConfiguration.current.screenWidthDp < 600
 
+    // The server-driven profile overlay isn't a NavHost destination because
+    // the rest of the scaffold uses enum-keyed state routing. A nullable
+    // flag is enough: when non-null, the profile host replaces the main
+    // content; when null, the four tabs render as usual.
+    var showProfileOverlay by rememberSaveable { mutableStateOf(false) }
+
     ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = true,
+        gesturesEnabled = !showProfileOverlay,
         drawerContent = {
             ProfileDrawerContent(
                 user = user,
@@ -82,10 +89,16 @@ fun MainScaffold(
                     authViewModel.signOut()
                 },
                 onClose = { scope.launch { drawerState.close() } },
+                onProfileClick = {
+                    scope.launch { drawerState.close() }
+                    showProfileOverlay = true
+                },
             )
         },
     ) {
-        if (isCompact) {
+        if (showProfileOverlay) {
+            DynamicProfileHost(onBack = { showProfileOverlay = false })
+        } else if (isCompact) {
             CompactScaffold(
                 selected = selected,
                 onSelect = { selected = it },

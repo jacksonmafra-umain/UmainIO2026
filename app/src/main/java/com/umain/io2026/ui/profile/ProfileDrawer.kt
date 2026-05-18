@@ -16,9 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.constraintlayout.compose.ChainStyle
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Dimension
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Favorite
@@ -36,6 +33,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.constraintlayout.compose.ChainStyle
+import androidx.constraintlayout.compose.ConstraintLayout
+import androidx.constraintlayout.compose.Dimension
 import com.skydoves.compose.stability.runtime.TraceRecomposition
 import com.umain.io2026.data.model.User
 import com.umain.io2026.ui.theme.UmainColors
@@ -62,6 +62,9 @@ import com.umain.io2026.ui.theme.UmainIO2026Theme
  *        cached user and the navigation graph routes back to login.
  * @param onClose Invoked when an item that closes the drawer (e.g. a settings
  *        entry) is selected.
+ * @param onProfileClick Invoked when the user taps the profile header at the
+ *        top of the drawer. The host closes the drawer and opens the
+ *        server-driven `DynamicProfileScreen` overlay.
  */
 @Composable
 @TraceRecomposition(tag = "ProfileDrawer")
@@ -69,6 +72,7 @@ fun ProfileDrawerContent(
     user: User?,
     onSignOut: () -> Unit,
     onClose: () -> Unit,
+    onProfileClick: () -> Unit,
 ) {
     ModalDrawerSheet(
         drawerContainerColor = UmainColors.SurfaceMainLayer,
@@ -85,7 +89,7 @@ fun ProfileDrawerContent(
                     .padding(UmainDimens.L),
             verticalArrangement = Arrangement.spacedBy(UmainDimens.M),
         ) {
-            ProfileHeader(user)
+            ProfileHeader(user = user, onClick = onProfileClick)
 
             ProfileDrawerRow(
                 icon = Icons.Filled.Favorite,
@@ -132,26 +136,32 @@ fun ProfileDrawerContent(
  *    very long email truncates within the row instead of overflowing.
  */
 @Composable
-private fun ProfileHeader(user: User?) {
+private fun ProfileHeader(
+    user: User?,
+    onClick: () -> Unit,
+) {
     ConstraintLayout(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(UmainColors.SurfaceInteractiveLayer)
-            .padding(UmainDimens.M),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(UmainColors.SurfaceInteractiveLayer)
+                .clickable(onClick = onClick)
+                .padding(UmainDimens.M),
     ) {
         val (avatar, name, email, meta) = createRefs()
 
         Box(
-            modifier = Modifier
-                .size(48.dp)
-                .clip(CircleShape)
-                .background(UmainColors.Gold400)
-                .constrainAs(avatar) {
-                    start.linkTo(parent.start)
-                    top.linkTo(name.top)
-                    bottom.linkTo((if (user != null) meta else email).bottom)
-                },
+            modifier =
+                Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(UmainColors.Gold400)
+                    .constrainAs(avatar) {
+                        start.linkTo(parent.start)
+                        top.linkTo(name.top)
+                        bottom.linkTo((if (user != null) meta else email).bottom)
+                    },
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -166,42 +176,46 @@ private fun ProfileHeader(user: User?) {
             style = MaterialTheme.typography.titleMedium,
             color = UmainColors.TextHighEmphasis,
             maxLines = 1,
-            modifier = Modifier.constrainAs(name) {
-                start.linkTo(avatar.end, margin = UmainDimens.M)
-                end.linkTo(parent.end)
-                top.linkTo(parent.top)
-                width = Dimension.fillToConstraints
-            },
+            modifier =
+                Modifier.constrainAs(name) {
+                    start.linkTo(avatar.end, margin = UmainDimens.M)
+                    end.linkTo(parent.end)
+                    top.linkTo(parent.top)
+                    width = Dimension.fillToConstraints
+                },
         )
         Text(
             text = user?.email ?: "Not signed in",
             style = MaterialTheme.typography.bodyMedium,
             color = UmainColors.TextMediumEmphasis,
             maxLines = 1,
-            modifier = Modifier.constrainAs(email) {
-                start.linkTo(name.start)
-                end.linkTo(parent.end)
-                top.linkTo(name.bottom, margin = 2.dp)
-                width = Dimension.fillToConstraints
-            },
+            modifier =
+                Modifier.constrainAs(email) {
+                    start.linkTo(name.start)
+                    end.linkTo(parent.end)
+                    top.linkTo(name.bottom, margin = 2.dp)
+                    width = Dimension.fillToConstraints
+                },
         )
         Text(
             text = user?.let { "Member since ${it.memberSince} · ${it.loyaltyPoints} pts" } ?: "",
             style = MaterialTheme.typography.bodyMedium,
             color = UmainColors.TextMediumEmphasis,
             maxLines = 1,
-            modifier = Modifier.constrainAs(meta) {
-                start.linkTo(name.start)
-                end.linkTo(parent.end)
-                top.linkTo(email.bottom, margin = 2.dp)
-                bottom.linkTo(parent.bottom)
-                width = Dimension.fillToConstraints
-                visibility = if (user == null) {
-                    androidx.constraintlayout.compose.Visibility.Gone
-                } else {
-                    androidx.constraintlayout.compose.Visibility.Visible
-                }
-            },
+            modifier =
+                Modifier.constrainAs(meta) {
+                    start.linkTo(name.start)
+                    end.linkTo(parent.end)
+                    top.linkTo(email.bottom, margin = 2.dp)
+                    bottom.linkTo(parent.bottom)
+                    width = Dimension.fillToConstraints
+                    visibility =
+                        if (user == null) {
+                            androidx.constraintlayout.compose.Visibility.Gone
+                        } else {
+                            androidx.constraintlayout.compose.Visibility.Visible
+                        }
+                },
         )
 
         createVerticalChain(name, email, meta, chainStyle = ChainStyle.Packed)
@@ -238,15 +252,17 @@ private fun ProfileDrawerRow(
 private fun ProfileDrawerSignedInPreview() {
     UmainIO2026Theme {
         ProfileDrawerContent(
-            user = User(
-                id = "jackson@umain.com",
-                displayName = "Jackson",
-                email = "jackson@umain.com",
-                loyaltyPoints = 3450,
-                memberSince = 2024,
-            ),
+            user =
+                User(
+                    id = "jackson@umain.com",
+                    displayName = "Jackson",
+                    email = "jackson@umain.com",
+                    loyaltyPoints = 3450,
+                    memberSince = 2024,
+                ),
             onSignOut = {},
             onClose = {},
+            onProfileClick = {},
         )
     }
 }
@@ -255,7 +271,6 @@ private fun ProfileDrawerSignedInPreview() {
 @Composable
 private fun ProfileDrawerGuestPreview() {
     UmainIO2026Theme {
-        ProfileDrawerContent(user = null, onSignOut = {}, onClose = {})
+        ProfileDrawerContent(user = null, onSignOut = {}, onClose = {}, onProfileClick = {})
     }
 }
-
