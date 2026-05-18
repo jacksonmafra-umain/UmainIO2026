@@ -19,11 +19,26 @@ plugins {
 
 // All SDK / version / JVM-target numbers live in `gradle/libs.versions.toml`
 // so every module reads them from the same source of truth.
-val appCompileSdk = libs.versions.appCompileSdk.get().toInt()
-val appCompileSdkMinor = libs.versions.appCompileSdkMinor.get().toInt()
-val appMinSdk = libs.versions.appMinSdk.get().toInt()
-val appTargetSdk = libs.versions.appTargetSdk.get().toInt()
-val appVersionCode = libs.versions.appVersionCode.get().toInt()
+val appCompileSdk =
+    libs.versions.appCompileSdk
+        .get()
+        .toInt()
+val appCompileSdkMinor =
+    libs.versions.appCompileSdkMinor
+        .get()
+        .toInt()
+val appMinSdk =
+    libs.versions.appMinSdk
+        .get()
+        .toInt()
+val appTargetSdk =
+    libs.versions.appTargetSdk
+        .get()
+        .toInt()
+val appVersionCode =
+    libs.versions.appVersionCode
+        .get()
+        .toInt()
 val appVersionName = libs.versions.appVersionName.get()
 val jvmTarget = JavaVersion.toVersion(libs.versions.jvmTarget.get())
 
@@ -35,9 +50,10 @@ android {
     // yet published in the SDK manager. Both numbers live in
     // `gradle/libs.versions.toml` so the bump is a one-line edit.
     compileSdk {
-        version = release(appCompileSdk) {
-            minorApiLevel = appCompileSdkMinor
-        }
+        version =
+            release(appCompileSdk) {
+                minorApiLevel = appCompileSdkMinor
+            }
     }
 
     defaultConfig {
@@ -50,6 +66,13 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         vectorDrawables.useSupportLibrary = true
+
+        // Base URL for the Compose-Remote server consumed by
+        // `platform.remote.DynamicProfileScreen`. The value flows in from
+        // `gradle.properties` (`umain.server.baseUrl`) so the host can be
+        // overridden per machine without touching source.
+        val serverBaseUrl = providers.gradleProperty("umain.server.baseUrl").get()
+        buildConfigField("String", "SERVER_BASE_URL", "\"$serverBaseUrl\"")
     }
 
     buildTypes {
@@ -57,7 +80,7 @@ android {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }
@@ -73,25 +96,12 @@ android {
         }
     }
 
-
     buildFeatures {
         compose = true
+        // AGP 8+ disabled `BuildConfig` generation by default; flip it back on
+        // so `defaultConfig.buildConfigField(...)` actually emits a class.
+        buildConfig = true
     }
-
-    testOptions {
-        unitTests {
-            isIncludeAndroidResources = true
-        }
-    }
-}
-
-// `appfunctions-compiler` aggregates `@AppFunction` symbols across the
-// app + test sources so the Robolectric `AppFunctionTestRule` can find
-// the generated dispatcher. The flag is documented on
-// `androidx.appfunctions.testing.AppFunctionTestRule` and is required
-// for the fake-manager flow in src/test/.
-ksp {
-    arg("appfunctions:aggregateAppFunctions", "true")
 }
 
 // Skydoves Compose Stability Analyzer — emit a `stability/` baseline next to
@@ -106,7 +116,7 @@ composeStabilityAnalyzer {
         includeTests.set(false)
         failOnStabilityChange.set(true)
         stabilityConfigurationFiles.add(
-            rootProject.layout.projectDirectory.file("stability_config.conf")
+            rootProject.layout.projectDirectory.file("stability_config.conf"),
         )
     }
 }
@@ -171,17 +181,22 @@ dependencies {
     implementation(libs.androidx.compose.remote.core)
     implementation(libs.androidx.compose.remote.player.core)
 
+    // Ktor client — `DynamicProfileScreen` fetches the serialised Compose
+    // Remote document from a Ktor server as a raw ByteArray. The OkHttp
+    // engine is preferred over CIO: when an Android NetworkSecurityConfig
+    // declares a `<domain-config>`, the platform requires the TrustManager
+    // to implement the hostname-aware `checkServerTrusted` overload, which
+    // OkHttp wraps correctly and CIO does not. The base URL is sourced
+    // from `gradle.properties` and surfaced via `BuildConfig.SERVER_BASE_URL`.
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.okhttp)
+
     // App Functions — exposes app capabilities to the system AI assistant
     // (Gemini) through a typed schema. The compiler artifact runs through
     // KSP and generates the metadata XML that ships inside the APK.
     implementation(libs.androidx.appfunctions)
     implementation(libs.androidx.appfunctions.service)
     ksp(libs.androidx.appfunctions.compiler)
-    // appfunctions-testing's AppFunctionTestRule is Robolectric-bound,
-    // so the fake-manager test path runs as a unit test on the JVM.
-    testImplementation(libs.androidx.appfunctions.testing)
-    testImplementation(libs.robolectric)
-    kspTest(libs.androidx.appfunctions.compiler)
 
     // Auth: Credential Manager + Biometrics + Security state
     implementation(libs.androidx.biometric)
