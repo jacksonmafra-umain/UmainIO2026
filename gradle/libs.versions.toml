@@ -67,6 +67,12 @@ coroutines = "1.11.0"
 # Compose stability analyzer — skydoves
 stabilityAnalyzer = "0.7.4"
 
+# Robolectric — required by appfunctions-testing's AppFunctionTestRule
+# (it imports org.robolectric.shadows.ShadowSystemProperties) so the
+# fake-manager test path runs on the JVM rather than an instrumented
+# Android target.
+robolectric = "4.16.1"
+
 # Lottie — Airbnb's player ships .lottie format support since 6.0.
 # The base `lottie` artifact is pulled transitively by lottie-compose
 # but exposed in the catalog so the widget can render still frames to
@@ -137,6 +143,7 @@ androidx-appfunctions = { group = "androidx.appfunctions", name = "appfunctions"
 androidx-appfunctions-service = { group = "androidx.appfunctions", name = "appfunctions-service", version.ref = "appfunctions" }
 androidx-appfunctions-compiler = { group = "androidx.appfunctions", name = "appfunctions-compiler", version.ref = "appfunctions" }
 androidx-appfunctions-testing = { group = "androidx.appfunctions", name = "appfunctions-testing", version.ref = "appfunctions" }
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 
 # Compose Remote — Compose-shaped document rendering on remote surfaces.
 # The published artifact suffix is `-compose` on both halves; the older

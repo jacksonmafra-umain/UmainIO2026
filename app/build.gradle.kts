@@ -77,6 +77,21 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
+}
+
+// `appfunctions-compiler` aggregates `@AppFunction` symbols across the
+// app + test sources so the Robolectric `AppFunctionTestRule` can find
+// the generated dispatcher. The flag is documented on
+// `androidx.appfunctions.testing.AppFunctionTestRule` and is required
+// for the fake-manager flow in src/test/.
+ksp {
+    arg("appfunctions:aggregateAppFunctions", "true")
 }
 
 // Skydoves Compose Stability Analyzer — emit a `stability/` baseline next to
@@ -162,7 +177,11 @@ dependencies {
     implementation(libs.androidx.appfunctions)
     implementation(libs.androidx.appfunctions.service)
     ksp(libs.androidx.appfunctions.compiler)
-    androidTestImplementation(libs.androidx.appfunctions.testing)
+    // appfunctions-testing's AppFunctionTestRule is Robolectric-bound,
+    // so the fake-manager test path runs as a unit test on the JVM.
+    testImplementation(libs.androidx.appfunctions.testing)
+    testImplementation(libs.robolectric)
+    kspTest(libs.androidx.appfunctions.compiler)
 
     // Auth: Credential Manager + Biometrics + Security state
     implementation(libs.androidx.biometric)
