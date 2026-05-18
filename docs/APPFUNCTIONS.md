@@ -72,28 +72,90 @@ Rebuild the project to trigger KSP. It will:
 
 ## Part 3: Testing Without the Assistant (Fast Loop)
 
-Waiting for Gemini to "understand" your query is too slow for debugging logic. Use Instrumentation Tests to exercise your functions directly.
+Waiting for Gemini to "understand" your query is too slow for debugging
+logic. Skip the assistant entirely and exercise the typed `@AppFunction`
+methods straight from an instrumentation test.
+
+### Why this isn't a unit test
+
+The runtime base class — `androidx.appfunctions.AppFunctionService` —
+extends `android.app.appfunctions.AppFunctionService`, a platform class
+that only exists on **API 36 (BAKLAVA)** and above. That rules out a
+plain JVM unit test: the service can't be instantiated without the
+Android 17 framework. The test below therefore lives in
+`app/src/androidTest/` and is gated with `@SdkSuppress(minSdkVersion = BAKLAVA)`.
+
+### Why we don't use `AppFunctionTestRule`
+
+The `appfunctions-testing` library (`1.0.0-alpha09`) exposes one public
+fake — `androidx.appfunctions.testing.AppFunctionTestRule`. Two
+constraints keep it out of this project:
+
+1. It's Robolectric-bound (`org.robolectric.shadows.ShadowSystemProperties`).
+2. The `appfunctions-compiler`'s `AppFunctionInventoryProcessor`
+   **intentionally skips** `@AppFunctionEntryPoint`-annotated services
+   when building the aggregated inventory the rule reads — entry-point
+   services dispatch via the system Service binding flow, not via the
+   aggregator. The rule sees an empty registry and reports our functions
+   as "not found".
+
+The real test below side-steps both by extending
+`BaseUmainAppFunctionService` directly, attaching a context via the
+`Service.attachBaseContext(Context)` reflection hook, and calling the
+typed `@AppFunction` methods Gemini ultimately reaches once the system
+has dispatched.
 
 ### The "Test Harness" Pattern
-Create a test in `app/src/androidTest/` to exercise the function directly via the framework’s fake manager:
+
+See [`app/src/androidTest/java/com/umain/io2026/platform/appfunctions/UmainAppFunctionsTest.kt`](../app/src/androidTest/java/com/umain/io2026/platform/appfunctions/UmainAppFunctionsTest.kt)
+for the full file. The shape:
 
 ```kotlin
-@Test
-fun testRewardsFunction() = runTest {
-    val context = InstrumentationRegistry.getInstrumentation().targetContext
-    val manager = FakeAppFunctionManager(context)
-    val request = ExecuteAppFunctionRequest(
-        targetPackageName = "com.umain.io2026",
-        functionIdentifier = UmainAppFunctionServiceIds.GET_REWARDS_BALANCE_ID,
-        functionParameters = AppFunctionData.EMPTY
-    )
+@RunWith(AndroidJUnit4::class)
+@SdkSuppress(minSdkVersion = Build.VERSION_CODES.BAKLAVA)
+class UmainAppFunctionsTest {
 
-    val response = manager.executeAppFunction(request)
-    assertTrue("App Function execution failed", response.isSuccess)
-    
-    val result = response.returnValue as RewardsBalance
-    assertTrue(result.signedIn)
+    private val targetContext =
+        InstrumentationRegistry.getInstrumentation().targetContext
+
+    private class TestableUmainAppFunctions : BaseUmainAppFunctionService() {
+        override suspend fun executeFunction(
+            request: ExecuteAppFunctionRequest,
+        ): ExecuteAppFunctionResponse =
+            error("call @AppFunction methods directly in tests")
+
+        fun attachContext(context: Context) {
+            val method = ContextWrapper::class.java
+                .getDeclaredMethod("attachBaseContext", Context::class.java)
+            method.isAccessible = true
+            method.invoke(this, context)
+        }
+    }
+
+    @Test
+    fun getRewardsBalance_signedIn_mirrorsUserRepository() = runBlocking {
+        UserRepository.signIn(id = "test.user@umain.io", displayName = "Test User")
+        val functions = TestableUmainAppFunctions().apply { attachContext(targetContext) }
+
+        val balance = functions.getRewardsBalance()
+
+        assertEquals(true, balance.signedIn)
+        assertEquals("Test User", balance.displayName)
+    }
 }
+```
+
+The same file also ships two KSP regression smoke tests — one reflects
+on the generated `UmainAppFunctionService` class to confirm the
+dispatcher landed, the other opens
+`assets/umain_app_functions.xml` and checks every function id is
+present.
+
+Run it on a connected Android 17 device or emulator:
+
+```bash
+./gradlew :app:connectedDebugAndroidTest --tests \
+  "com.umain.io2026.platform.appfunctions.UmainAppFunctionsTest"
 ```
 
 ## Part 4: Validating the "Agentic" Schema
